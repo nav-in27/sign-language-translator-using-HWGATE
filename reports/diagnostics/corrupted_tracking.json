@@ -1,0 +1,23 @@
+{
+  "category": "Corrupted Tracking",
+  "description": "Points scattered randomly across screen without anatomical cohesion",
+  "evaluation": {
+    "valid": false,
+    "status": "CORRUPTED_TRACKING",
+    "issues": [
+      "Left Hand dispersed unrealistically: span=0.770 > 0.55",
+      "Left Hand coordinate scatter too high: std=0.233",
+      "Right Hand dispersed unrealistically: span=0.810 > 0.55",
+      "Right Hand coordinate scatter too high: std=0.238"
+    ],
+    "has_pose": true,
+    "shoulder_dist": 0.3598,
+    "has_left_hand": true,
+    "lh_visible_joints": 21,
+    "lh_span": 0.7705,
+    "has_right_hand": true,
+    "rh_visible_joints": 21,
+    "rh_span": 0.8103,
+    "hands_in_signing_zone": true
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "category": "Unstable Skeleton",
+  "description": "Tracking glitch causing torso expansion and impossible shoulder width",
+  "evaluation": {
+    "valid": false,
+    "status": "CORRUPTED_TRACKING",
+    "issues": [
+      "Abnormal shoulder width: 1.040",
+      "Left Hand collapsed to single point: span=0.0000",
+      "Right Hand collapsed to single point: span=0.0000"
+    ],
+    "has_pose": true,
+    "shoulder_dist": 1.0404,
+    "has_left_hand": true,
+    "lh_visible_joints": 21,
+    "lh_span": 0.0,
+    "has_right_hand": true,
+    "rh_visible_joints": 21,
+    "rh_span": 0.0,
+    "hands_in_signing_zone": true
+  }
+}

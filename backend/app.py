@@ -36,6 +36,7 @@ app.add_middleware(
 class KeypointData(BaseModel):
     keypoints: List[List[float]]
     confidences: Union[List[List[float]], List[float]]
+    mode: Optional[str] = "sentence"
     seq_id: Optional[int] = 0
     timestamp: Optional[float] = 0.0
     trace_id: Optional[str] = None
@@ -81,6 +82,7 @@ async def websocket_predict(websocket: WebSocket):
             timestamp = float(data.get("timestamp", 0.0))
             trace_id = str(data.get("trace_id") or uuid.uuid4())
             session_id = data.get("session_id")
+            mode = str(data.get("mode") or "sentence").lower()
             if not kps or not confs or len(kps) != 133 or len(confs) != 133:
                 await websocket.send_json({
                     "error": "Expected exactly 133 keypoints and 133 confidence values",
@@ -97,19 +99,31 @@ async def websocket_predict(websocket: WebSocket):
             if result.state == "CONFIRMED" and result.confirmed_sign:
                 if result.event_id and result.event_id != session_state.get("last_event_id"):
                     session_state["last_event_id"] = result.event_id
-                    # Stage B: Preserve sign order and prevent duplicate consecutive tokens
-                    if not session_state["gloss_buffer"] or session_state["gloss_buffer"][-1] != result.confirmed_sign:
-                        session_state["gloss_buffer"].append(result.confirmed_sign)
-                    if len(session_state["gloss_buffer"]) > 6:
-                        session_state["gloss_buffer"].pop(0)
-                    session_state["last_gloss"] = result.confirmed_sign
-                    session_state["last_sign_time"] = current_time
-                    # Stage C: Translate full multi-sign sequence
-                    full_sentence = nmt_engine.translate_gloss_to_english(" ".join(session_state["gloss_buffer"]))
-                    session_state["last_translated"] = full_sentence
+                    time_since_last_sign = current_time - session_state.get("last_sign_time", 0.0)
+                    
+                    if mode == "isolated":
+                        session_state["gloss_buffer"] = [result.confirmed_sign]
+                        session_state["last_gloss"] = result.confirmed_sign
+                        session_state["last_sign_time"] = current_time
+                        session_state["last_translated"] = nmt_engine.translate_sign(result.confirmed_sign)
+                    else:
+                        is_rapid_duplicate = (
+                            bool(session_state["gloss_buffer"]) and 
+                            session_state["gloss_buffer"][-1] == result.confirmed_sign and 
+                            time_since_last_sign < 2.5
+                        )
+                        if not is_rapid_duplicate:
+                            session_state["gloss_buffer"].append(result.confirmed_sign)
+                        if len(session_state["gloss_buffer"]) > 12:
+                            session_state["gloss_buffer"].pop(0)
+                        session_state["last_gloss"] = result.confirmed_sign
+                        session_state["last_sign_time"] = current_time
+                        # Stage C: Translate full multi-sign sequence
+                        full_sentence = nmt_engine.translate_gloss_to_english(" ".join(session_state["gloss_buffer"]))
+                        session_state["last_translated"] = full_sentence
 
-            # Clear buffer and stale sentence when user pauses signing for > 3.0s
-            if current_time - session_state["last_sign_time"] > 3.0 and len(session_state["gloss_buffer"]) > 0:
+            # Clear buffer and stale sentence when user pauses signing for > 30.0s (allows natural inter-sign pause)
+            if current_time - session_state["last_sign_time"] > 30.0 and len(session_state["gloss_buffer"]) > 0:
                 session_state["gloss_buffer"] = []
                 session_state["last_gloss"] = ""
                 session_state["last_event_id"] = None
@@ -119,8 +133,6 @@ async def websocket_predict(websocket: WebSocket):
             payload["raw_glosses"] = " ".join(session_state["gloss_buffer"])
             if session_state.get("last_translated") and len(session_state["gloss_buffer"]) > 0:
                 payload["sentence_translation"] = session_state["last_translated"]
-                if len(session_state["gloss_buffer"]) > 1:
-                    payload["translation"] = session_state["last_translated"]
             else:
                 payload["sentence_translation"] = ""
 
@@ -157,20 +169,33 @@ async def predict_gesture(data: KeypointData):
         )
         current_time = time.time()
         
+        mode = str(data.mode or "sentence").lower()
         if result.state == "CONFIRMED" and result.confirmed_sign:
             if result.event_id and result.event_id != session_state.get("last_event_id"):
                 session_state["last_event_id"] = result.event_id
-                if not session_state["gloss_buffer"] or session_state["gloss_buffer"][-1] != result.confirmed_sign:
-                    session_state["gloss_buffer"].append(result.confirmed_sign)
-                if len(session_state["gloss_buffer"]) > 6:
-                    session_state["gloss_buffer"].pop(0)
-                session_state["last_gloss"] = result.confirmed_sign
-                session_state["last_sign_time"] = current_time
-                full_sentence = nmt_engine.translate_gloss_to_english(" ".join(session_state["gloss_buffer"]))
-                session_state["last_translated"] = full_sentence
+                time_since_last_sign = current_time - session_state.get("last_sign_time", 0.0)
+                if mode == "isolated":
+                    session_state["gloss_buffer"] = [result.confirmed_sign]
+                    session_state["last_gloss"] = result.confirmed_sign
+                    session_state["last_sign_time"] = current_time
+                    session_state["last_translated"] = nmt_engine.translate_sign(result.confirmed_sign)
+                else:
+                    is_rapid_duplicate = (
+                        bool(session_state["gloss_buffer"]) and 
+                        session_state["gloss_buffer"][-1] == result.confirmed_sign and 
+                        time_since_last_sign < 2.5
+                    )
+                    if not is_rapid_duplicate:
+                        session_state["gloss_buffer"].append(result.confirmed_sign)
+                    if len(session_state["gloss_buffer"]) > 12:
+                        session_state["gloss_buffer"].pop(0)
+                    session_state["last_gloss"] = result.confirmed_sign
+                    session_state["last_sign_time"] = current_time
+                    full_sentence = nmt_engine.translate_gloss_to_english(" ".join(session_state["gloss_buffer"]))
+                    session_state["last_translated"] = full_sentence
                 
-        # Clear buffer and stale sentence when user pauses signing for > 3.0s
-        if current_time - session_state["last_sign_time"] > 3.0 and len(session_state["gloss_buffer"]) > 0:
+        # Clear buffer and stale sentence when user pauses signing for > 30.0s
+        if current_time - session_state["last_sign_time"] > 30.0 and len(session_state["gloss_buffer"]) > 0:
             session_state["gloss_buffer"] = []
             session_state["last_gloss"] = ""
             session_state["last_event_id"] = None
@@ -180,8 +205,6 @@ async def predict_gesture(data: KeypointData):
         payload["raw_glosses"] = " ".join(session_state["gloss_buffer"])
         if session_state.get("last_translated") and len(session_state["gloss_buffer"]) > 0:
             payload["sentence_translation"] = session_state["last_translated"]
-            if len(session_state["gloss_buffer"]) > 1:
-                payload["translation"] = session_state["last_translated"]
         else:
             payload["sentence_translation"] = ""
         return payload
@@ -211,9 +234,13 @@ def model_status():
 
 @app.get("/evaluation/summary")
 def evaluation_summary():
-    report_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "reports", "achwgate_136class_production_test_final.json")
+    root_reports = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "reports")
+    if isl_model.num_classes == 50 and os.path.exists(os.path.join(root_reports, "achwgate_50class_production_test_final.json")):
+        report_path = os.path.join(root_reports, "achwgate_50class_production_test_final.json")
+    else:
+        report_path = os.path.join(root_reports, "achwgate_136class_production_test_final.json")
     if not os.path.exists(report_path):
-        report_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "reports", "clean_unweighted_aug_lr5e4_test_final.json")
+        report_path = os.path.join(root_reports, "clean_unweighted_aug_lr5e4_test_final.json")
     if not os.path.exists(report_path):
         return {"status": "not_evaluated", "message": "No current evaluation report is available."}
     with open(report_path, "r", encoding="utf-8") as handle:
@@ -285,27 +312,6 @@ async def benchmark_comparison():
                 return {"error": f"Failed reading benchmark json: {str(e)}"}
     return {"error": "Benchmark comparison not found. Run training/train_and_evaluate_baselines.py."}
 
-@app.get("/benchmark/confusion_matrix")
-async def benchmark_confusion_matrix(model: Optional[str] = None):
-    rep_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "reports")
-    cm_path = os.path.join(rep_dir, "confusion_matrix_136class.json")
-    if os.path.exists(cm_path):
-        with open(cm_path, "r", encoding="utf-8") as f:
-            try:
-                data = json.load(f)
-                if model and "models" in data and model in data["models"]:
-                    return {
-                        "dataset_split": data.get("dataset_split"),
-                        "sample_count": data.get("sample_count"),
-                        "num_classes": data.get("num_classes"),
-                        "class_labels": data.get("class_labels"),
-                        "model_name": model,
-                        "data": data["models"][model]
-                    }
-                return data
-            except Exception as e:
-                return {"error": f"Failed reading confusion matrix json: {str(e)}"}
-    return {"error": "Confusion matrix bundle not found. Run training/train_and_evaluate_baselines.py."}
 
 @app.get("/benchmark/results")
 async def benchmark_results():

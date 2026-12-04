@@ -1,0 +1,20 @@
+{
+  "category": "Missing Hands",
+  "description": "Full upper-body pose visible but both hands dropped or occluded",
+  "evaluation": {
+    "valid": false,
+    "status": "MISSING_HANDS",
+    "issues": [
+      "Missing hands: Neither left nor right hand detected"
+    ],
+    "has_pose": true,
+    "shoulder_dist": 0.2,
+    "has_left_hand": false,
+    "lh_visible_joints": 0,
+    "lh_span": 0.0,
+    "has_right_hand": false,
+    "rh_visible_joints": 0,
+    "rh_span": 0.0,
+    "hands_in_signing_zone": false
+  }
+}

@@ -134,7 +134,7 @@ def evaluate(model, loader, device, criterion=None, class_names=None):
     with torch.no_grad():
         for X_b, y_b in loader:
             X_b, y_b = X_b.to(device), y_b.to(device)
-            with autocast(enabled=(device.type == "cuda")):
+            with torch.amp.autocast('cuda', enabled=(device.type == "cuda")):
                 logits = model(X_b)
             if criterion:
                 loss = criterion(logits.float(), y_b)
@@ -164,7 +164,14 @@ def evaluate(model, loader, device, criterion=None, class_names=None):
     }
 
     if class_names:
-        report = classification_report(all_targets, all_preds, target_names=class_names, output_dict=True, zero_division=0)
+        report = classification_report(
+            all_targets,
+            all_preds,
+            labels=list(range(len(class_names))),
+            target_names=class_names,
+            output_dict=True,
+            zero_division=0
+        )
         per_class = {}
         for cn in class_names:
             if cn in report and isinstance(report[cn], dict):
@@ -175,7 +182,11 @@ def evaluate(model, loader, device, criterion=None, class_names=None):
                     "support": int(report[cn]["support"])
                 }
         metrics["per_class"] = per_class
-        metrics["confusion_matrix"] = confusion_matrix(all_targets, all_preds).tolist()
+        metrics["confusion_matrix"] = confusion_matrix(
+            all_targets,
+            all_preds,
+            labels=list(range(len(class_names)))
+        ).tolist()
 
     return metrics
 
@@ -244,7 +255,7 @@ def train_experiment(exp_id, exp_name, config, X_train, y_train, X_val, y_val, c
     else:
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-5)
 
-    scaler = GradScaler(enabled=(device.type == "cuda"))
+    scaler = torch.amp.GradScaler('cuda', enabled=(device.type == "cuda"))
 
     best_val_f1 = 0.0
     best_val_acc = 0.0
@@ -264,7 +275,7 @@ def train_experiment(exp_id, exp_name, config, X_train, y_train, X_val, y_val, c
             X_b, y_b = X_b.to(device), y_b.to(device)
             optimizer.zero_grad()
 
-            with autocast(enabled=(device.type == "cuda")):
+            with torch.amp.autocast('cuda', enabled=(device.type == "cuda")):
                 logits = model(X_b)
                 loss = criterion(logits, y_b)
 
@@ -598,7 +609,7 @@ def run_all_experiments():
     with torch.no_grad():
         for X_b, y_b in DataLoader(ISLAugmentedDataset(X_train, y_train, "none"), batch_size=32, shuffle=False):
             X_b = X_b.to(DEVICE)
-            with autocast(enabled=(DEVICE.type == "cuda")):
+            with torch.amp.autocast('cuda', enabled=(DEVICE.type == "cuda")):
                 _, embs = best_model(X_b, return_embeddings=True)
             embs_np = embs.float().cpu().numpy()
             for emb, lbl in zip(embs_np, y_b.numpy()):

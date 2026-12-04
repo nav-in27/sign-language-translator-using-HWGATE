@@ -1,0 +1,363 @@
+{
+  "checkpoint": "checkpoints/achwgate_50class_production_best.pth",
+  "split": "data/unified_50class/X_test.npy",
+  "sample_count": 594,
+  "top1_accuracy": 0.7761,
+  "top5_accuracy": 0.945,
+  "macro_f1": 0.859,
+  "weighted_f1": 0.7776,
+  "macro_precision": 0.8681,
+  "macro_recall": 0.8723,
+  "per_class": [
+    {
+      "class": "bear",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "break",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "clean",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "close",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "come",
+      "count": 7,
+      "precision": 1.0,
+      "recall": 0.8571,
+      "f1": 0.9231
+    },
+    {
+      "class": "cook",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "cry",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "drink",
+      "count": 53,
+      "precision": 0.9333,
+      "recall": 0.5283,
+      "f1": 0.6747
+    },
+    {
+      "class": "eat",
+      "count": 46,
+      "precision": 0.4,
+      "recall": 0.1739,
+      "f1": 0.2424
+    },
+    {
+      "class": "elephant",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "father",
+      "count": 13,
+      "precision": 0.7,
+      "recall": 0.5385,
+      "f1": 0.6087
+    },
+    {
+      "class": "food",
+      "count": 13,
+      "precision": 0.12,
+      "recall": 0.2308,
+      "f1": 0.1579
+    },
+    {
+      "class": "friend",
+      "count": 18,
+      "precision": 0.8824,
+      "recall": 0.8333,
+      "f1": 0.8571
+    },
+    {
+      "class": "give",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "go",
+      "count": 12,
+      "precision": 0.9167,
+      "recall": 0.9167,
+      "f1": 0.9167
+    },
+    {
+      "class": "he",
+      "count": 14,
+      "precision": 1.0,
+      "recall": 0.8571,
+      "f1": 0.9231
+    },
+    {
+      "class": "hello",
+      "count": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "help",
+      "count": 12,
+      "precision": 0.4615,
+      "recall": 1.0,
+      "f1": 0.6316
+    },
+    {
+      "class": "home",
+      "count": 9,
+      "precision": 0.25,
+      "recall": 0.7778,
+      "f1": 0.3784
+    },
+    {
+      "class": "jump",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "key",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 0.6667,
+      "f1": 0.8
+    },
+    {
+      "class": "knife",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "lion",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "market",
+      "count": 14,
+      "precision": 0.8571,
+      "recall": 0.8571,
+      "f1": 0.8571
+    },
+    {
+      "class": "me",
+      "count": 19,
+      "precision": 0.85,
+      "recall": 0.8947,
+      "f1": 0.8718
+    },
+    {
+      "class": "monkey",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "mother",
+      "count": 15,
+      "precision": 0.9333,
+      "recall": 0.9333,
+      "f1": 0.9333
+    },
+    {
+      "class": "no",
+      "count": 14,
+      "precision": 1.0,
+      "recall": 0.9286,
+      "f1": 0.963
+    },
+    {
+      "class": "please",
+      "count": 14,
+      "precision": 0.6667,
+      "recall": 0.7143,
+      "f1": 0.6897
+    },
+    {
+      "class": "school",
+      "count": 18,
+      "precision": 0.9412,
+      "recall": 0.8889,
+      "f1": 0.9143
+    },
+    {
+      "class": "she",
+      "count": 16,
+      "precision": 0.8235,
+      "recall": 0.875,
+      "f1": 0.8485
+    },
+    {
+      "class": "sister",
+      "count": 15,
+      "precision": 0.9333,
+      "recall": 0.9333,
+      "f1": 0.9333
+    },
+    {
+      "class": "sit",
+      "count": 15,
+      "precision": 0.9375,
+      "recall": 1.0,
+      "f1": 0.9677
+    },
+    {
+      "class": "student",
+      "count": 16,
+      "precision": 1.0,
+      "recall": 0.9375,
+      "f1": 0.9677
+    },
+    {
+      "class": "tea",
+      "count": 20,
+      "precision": 0.9048,
+      "recall": 0.95,
+      "f1": 0.9268
+    },
+    {
+      "class": "teacher",
+      "count": 14,
+      "precision": 0.7857,
+      "recall": 0.7857,
+      "f1": 0.7857
+    },
+    {
+      "class": "temple",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "thank_you",
+      "count": 22,
+      "precision": 0.9091,
+      "recall": 0.9091,
+      "f1": 0.9091
+    },
+    {
+      "class": "tiger",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "today",
+      "count": 19,
+      "precision": 0.9,
+      "recall": 0.9474,
+      "f1": 0.9231
+    },
+    {
+      "class": "umbrella",
+      "count": 3,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571
+    },
+    {
+      "class": "uncle",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "water",
+      "count": 15,
+      "precision": 0.4815,
+      "recall": 0.8667,
+      "f1": 0.619
+    },
+    {
+      "class": "what",
+      "count": 17,
+      "precision": 0.9375,
+      "recall": 0.8824,
+      "f1": 0.9091
+    },
+    {
+      "class": "where",
+      "count": 15,
+      "precision": 0.75,
+      "recall": 0.8,
+      "f1": 0.7742
+    },
+    {
+      "class": "wife",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "write",
+      "count": 10,
+      "precision": 1.0,
+      "recall": 0.9,
+      "f1": 0.9474
+    },
+    {
+      "class": "wrong",
+      "count": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "class": "yes",
+      "count": 14,
+      "precision": 0.5789,
+      "recall": 0.7857,
+      "f1": 0.6667
+    },
+    {
+      "class": "you",
+      "count": 18,
+      "precision": 0.8,
+      "recall": 0.4444,
+      "f1": 0.5714
+    }
+  ]
+}

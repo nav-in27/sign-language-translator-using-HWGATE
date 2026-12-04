@@ -23,10 +23,17 @@ class SemanticISLTranslator:
             "uncle": "Uncle",
             "wife": "Wife",
             "man": "Man",
-            "me": "Me",
+            "me": "I",
+            "i": "I",
             "you": "You",
+            "your": "Your",
             "he": "He",
             "she": "She",
+            "we": "We",
+            "name": "Name",
+            "want": "Want",
+            "need": "Need",
+            "thank": "Thank",
 
             # Greetings & Social
             "hello": "Hello",
@@ -209,6 +216,28 @@ class SemanticISLTranslator:
 
         # Multi-sign sequential combinations (Subject-Object-Verb and natural ISL to English)
         self.PHRASE_PATTERNS = {
+            # User Key Demonstration Patterns
+            ("i", "want", "water"): "I want water.",
+            ("me", "want", "water"): "I want water.",
+            ("your", "name", "what"): "What is your name?",
+            ("you", "name", "what"): "What is your name?",
+            ("what", "your", "name"): "What is your name?",
+            ("you", "how"): "How are you?",
+            ("how", "you"): "How are you?",
+            ("thank", "you"): "Thank you.",
+            ("thank_you", "you"): "Thank you.",
+            ("me", "need", "water"): "I need water.",
+            ("me", "need", "help"): "I need help.",
+            ("i", "need", "help"): "I need help.",
+            ("me", "go", "home"): "I am going home.",
+            ("me", "go", "school"): "I am going to school.",
+            ("where", "father"): "Where is father?",
+            ("where", "mother"): "Where is mother?",
+            ("water", "please"): "Water, please.",
+            ("tea", "please"): "Tea, please.",
+            ("food", "please"): "Food, please.",
+            ("help", "me"): "Please help me.",
+
             ("hello", "how_are_you"): "Hello, how are you?",
             ("what_is_your_name",): "What is your name?",
             ("thank_you", "very_much"): "Thank you very much.",

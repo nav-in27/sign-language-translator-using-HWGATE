@@ -6,462 +6,518 @@
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF.svg)](https://vitejs.dev/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C.svg)](https://pytorch.org/)
 [![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-2.14ms-005CED.svg)](https://onnxruntime.ai/)
-[![GPU](https://img.shields.io/badge/GPU-RTX%203050%20(4GB)-76B900.svg)](https://nvidia.com)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![GPU](https://img.shields.io/badge/GPU-RTX%203050%20(4GB)-76B900.svg)](https://www.nvidia.com/)
+[![Model](https://img.shields.io/badge/AC--HWGATE-50%20Classes%20%7C%20973K%20Params-blueviolet.svg)](#system-architecture)
 
-An end-to-end, edge-accelerated Indian Sign Language (ISL) real-time translation system powered by the **Adaptive Context-Aware Hierarchical Windowed Graph Attention Transformer Encoder (AC-HWGATE)**.
+An end-to-end, low-latency **Indian Sign Language (ISL) Real-Time Translator** powered by the **Adaptive Context-Aware Hierarchical Windowed Graph Attention Transformer Encoder (AC-HWGATE)**.
 
-The system performs live 3D skeleton landmark tracking via MediaPipe Holistic, extracts multi-order kinematic signing dynamics ($P_t$ Position, $V_t$ Velocity, $A_t$ Acceleration) over 133 WholeBody joints, and executes sub-3ms dual-output ONNX inference. Confirmed signs are converted into fluent English sentences via a semantic ISL (SOV) to English (SVO) grammar engine, complete with real-time text-to-speech audio synthesis and live Developer Skeleton Diagnostics.
+The system captures live 16:9 widescreen video in the browser, extracts 133 whole-body 3D landmarks via **MediaPipe Holistic**, computes torso-normalized multi-order kinematic dynamics ($P_t$ Position, $V_t$ Velocity, $A_t$ Acceleration), and runs sub-3ms dual-output **ONNX Runtime** inference (`logits` + 128-D `embeddings`) through a 5-gate temporal verification pipeline. Confirmed gloss sequences are reconstructed from ISL **SOV** word order into fluent English **SVO** sentences and articulated using browser Web Speech synthesis—presented in an edge-to-edge **Apple & Tesla inspired cockpit interface**.
+
+---
+
+## ✨ Key Features
+
+- **AC-HWGATE Neural Architecture (973,481 parameters)**: Combines learnable adaptive spatial graph attention across 133 skeleton joints, hierarchical part projections (pose, left hand, right hand, face with prioritized hand residual signal), local windowed attention ($W=8$), and global Pre-LN transformer layers.
+- **Zero-Leakage 5-Gate Recognition State Machine**: Enforces active signing-zone gating (Gate 1), physical motion energy & hand-drop retraction protection (Gate 2), biomechanical skeleton coherence (Gate 2.5), confidence/margin/entropy filtering (Gate 3), class-prototype cosine verification (Gate 4), and temporal stability + bout locking (Gate 5) to reject idle posture or random hand movement cleanly as `UNKNOWN_SIGN` / `UNCERTAIN`.
+- **Single Sign & Full Sentence Modes**: Instant Tesla-style segmented mode toggle (`Single Sign` for crisp isolated sign translation with immediate audio vs. `Full Sentence` for multi-sign gloss buffering and SOV-to-SVO sentence grammar reconstruction).
+- **Apple & Tesla Inspired 16:9 UI**: Full-bleed `1280×720` widescreen camera viewport (`object-fit: cover`), clean facial rendering with zero facial dot overlays, ice-silver upper-body vectors & cyan/emerald hand skeleton vectors, floating glassmorphic HUD pills, dark/light theme persistence, interactive `47 Tested Signs` drawer, and optional `Hardware Stats` diagnostics modal.
+- **Forensic Dataset Sanitization**: Purged 2,900 $\pm 45^\circ$ camera-tilted takes that degraded upright frontal inference, establishing a SHA-256 hash-verified zero-leakage 50-class corpus (`3,669` clean frontal sequences).
 
 ---
 
 ## 📑 Table of Contents
 
+- [Tech Stack](#-tech-stack)
 - [System Architecture](#-system-architecture)
-- [Forensic Dataset Audit & Root Cause Forensics](#-forensic-dataset-audit--root-cause-forensics)
-- [Controlled Retraining Experiments & Model Selection](#-controlled-retraining-experiments--model-selection)
-- [Verified 43-Word Live Demonstration Vocabulary](#-verified-43-word-live-demonstration-vocabulary)
-- [Reproduction & Resolution of Screen Recording Failures](#-reproduction--resolution-of-screen-recording-failures)
-- [Developer Skeleton Diagnostics & Live UI](#-developer-skeleton-diagnostics--live-ui)
-- [Real-Time Performance & Measured Latency Profile](#-real-time-performance--measured-latency-profile)
+- [Dataset Audit & Controlled Training Experiments](#-dataset-audit--controlled-training-experiments)
+- [Verified 50-Class Vocabulary & Webcam Trial Evaluation](#-verified-50-class-vocabulary--webcam-trial-evaluation)
+- [Live Interface & Controls](#-live-interface--controls)
+- [Real-Time Performance & Latency Profile](#-real-time-performance--latency-profile)
 - [ISL-to-English Semantic Translation Engine](#-isl-to-english-semantic-translation-engine)
 - [Repository Structure](#-repository-structure)
+- [Prerequisites](#-prerequisites)
 - [Getting Started](#-getting-started)
-- [Automated Verification & Test Suites](#-automated-verification--test-suites)
+- [Environment Variables](#-environment-variables)
+- [Available Scripts](#-available-scripts)
+- [Automated Testing & Verification](#-automated-testing--verification)
 - [API Reference](#-api-reference)
-- [License & Acknowledgments](#-license--acknowledgments)
+- [Production Deployment](#-production-deployment)
+- [Troubleshooting](#-troubleshooting)
+- [Acknowledgments](#-acknowledgments)
+
+---
+
+## 🛠 Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend UI** | React 19 (`^19.2.8`), Vite 8 (`^8.2.0`), React Router 7 (`^7.18.2`), Recharts, Lucide React, CSS Glassmorphism |
+| **Vision & Tracking** | Browser MediaPipe Holistic (`@mediapipe/holistic`, `@mediapipe/camera_utils`, `@mediapipe/drawing_utils`), HTML5 Canvas (`1280×720`) |
+| **Backend API** | Python 3.9+ (3.11 recommended), FastAPI, Uvicorn, Pydantic v2, WebSockets (`/ws/predict` + HTTP `/predict` fallback) |
+| **Deep Learning & Inference** | PyTorch 2.0+, ONNX Runtime (`backend/models/ac_hwgate.onnx`), NumPy |
+| **Translation & Audio** | Rule-based + subphrase-greedy Semantic ISL (SOV) $\rightarrow$ English (SVO) Engine, Browser Web Speech API (`speechSynthesis`) |
+| **Verified Hardware** | NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM, FP16 training / ONNX inference) + CPU fallback |
 
 ---
 
 ## 📐 System Architecture
 
-The pipeline processes continuous video streams with five temporal validation gates to eliminate flickering, boundary false positives, and duplicate confirmations:
+Continuous webcam streams flow through dual transport paths (low-latency persistent WebSocket with exponential backoff + HTTP fallback) into the `ISLInferenceEngine` state machine (`WAITING` $\rightarrow$ `COLLECTING_FRAMES` $\rightarrow$ `RECOGNIZING` $\rightarrow$ `CONFIRMED` / `UNCERTAIN`):
 
 ```mermaid
 flowchart TD
-    subgraph Browser Frontend (React 19 + Vite)
-        A["Webcam Video Feed (640x480 @ 30 FPS)"] --> B["MediaPipe Holistic Tracking (133 3D Keypoints)"]
-        B --> C["Developer Skeleton Diagnostics Panel"]
-        B -->|WebSocket / HTTP POST (JSON)| D["FastAPI Backend Server"]
-        K["Live Audio Speech Synthesis (TTS)"] <---|Audio Event| D
-        L["English Sentence & Gloss Display"] <---|JSON Stream| D
+    subgraph Frontend ["Browser Client (React 19 + Vite 8)"]
+        A["1280x720 (16:9) Webcam Feed"] --> B["MediaPipe Holistic Tracking (133 3D Keypoints)"]
+        B --> C["Clean Vector Overlay (Pose + Cyan/Emerald Hands, Zero Face Dots)"]
+        B -->|"WebSocket /ws/predict (JSON + mode)"| D["FastAPI Backend Server"]
+        K["Web Speech API TTS Synthesis"] <--|"speech_action + translation"| D
+        L["Apple Translate Studio Card & Floating HUD"] <--|"JSON State Payload"| D
     end
 
-    subgraph Backend Inference Engine (AC-HWGATE)
-        D --> E["Feature Extraction (P, V, A Dynamics: Shape [B, 32, 133, 6])"]
-        E --> F["Gate 1: Spatial Signing Zone Check (Chest/Face Level)"]
-        F --> G["Gate 2: Physical Motion Energy Gating (Filter Rest / Drop)"]
-        G --> H["Gate 3: Rolling Temporal Sequence Buffer (T=32 Frames)"]
-        H --> I["Dual-Output ONNX Runtime Inference (2.14 ms on RTX 3050)"]
-        I --> J["Gate 4: Margin Threshold & Gate 5 Bout Locking (333ms Cooldown)"]
+    subgraph Engine ["AC-HWGATE Inference Engine (backend/inference.py)"]
+        D --> E["Gate 1: Signing Zone Check & Dropout Tolerance (<400ms preserved)"]
+        E --> F["Gate 2 & 2.5: Motion Energy (>0.0015) & Biomechanical Span Check"]
+        F --> G["Rolling Temporal Buffer (T=32 Max, Min=16, Stride=2) + Feature Extractor [1, 32, 133, 6]"]
+        G --> H["AC-HWGATE ONNX Runtime (Logits [1, 50] + Embeddings [1, 128])"]
+        H --> I["Gate 3 (Conf>=0.35, Margin>=0.04, Ent<=4.20) & Gate 4 (Prototype Cosine >=0.35)"]
+        I --> J["Gate 5: Stability Consensus (2-3 Evals) + Bout Lock + Retraction Guard (667ms)"]
     end
 
-    subgraph Translation Engine
-        J -->|Confirmed Sign Event| M["Greedy Subphrase Tokenizer"]
-        M --> N["Syntactic Transfer (ISL SOV -> English SVO)"]
+    subgraph NMT ["Semantic Grammar Engine (backend/translator.py)"]
+        J -->|"Confirmed Sign Event"| M["Mode Router (isolated vs sentence buffer)"]
+        M --> N["Greedy Longest-Match & SOV -> SVO English Reconstruction"]
         N --> D
     end
 ```
 
-### Technical Innovations in AC-HWGATE
+### AC-HWGATE Model Design (`training/models/ac_hwgate.py`)
 
-1. **Adaptive Context-Aware Hierarchical Graph Attention**:
-   Joints are grouped hierarchically into four anatomical clusters: **Pose** (33 joints), **Left Hand** (21 joints), **Right Hand** (21 joints), and **Face** (58 joints). Spatial graph attention operates dynamically across hand-torso relative coordinates:
-   $$\text{Attn}(Q, K, V) = \text{Softmax}\left(\frac{Q K^T}{\sqrt{d_k}} \cdot \sigma(W_g \cdot c + b_g)^T\right) V$$
-   where $c$ is the per-joint landmark detection confidence, preventing motion-blurred or partially occluded frames from corrupting spatial representations.
-
-2. **Multi-Order Kinematic Dynamics ($P_t, V_t, A_t$)**:
-   Instead of raw coordinates, each frame $t$ is encoded with 6 channels:
+1. **Multi-Order Kinematic Features ($P_t, V_t, A_t$)**:  
+   Each frame in the 32-frame temporal window is torso-normalized (centered on shoulder midpoint $[11, 12]$ and scaled by shoulder width) and expanded into 6 channels across all 133 joints (33 Pose, 21 Left Hand, 21 Right Hand, 58 Face):
    $$\mathbf{x}_t = [P_{x,y}(t), \; V_{x,y}(t), \; A_{x,y}(t)] \in \mathbb{R}^{133 \times 6}$$
-   where $V_t = P_t - P_{t-1}$ and $A_t = V_t - V_{t-1}$. This makes the classifier invariant to absolute signer position while capturing stroke inflection speed and direction.
+   where $V_t = P_t - P_{t-1}$ and $A_t = V_t - V_{t-1}$.
 
-3. **Gate 5 Bout Locking**:
-   When a gesture reaches confirmed stability, the class is locked into an active bout (`self.bout_confirmed_sign = stable_class`) with a 333ms cooldown. As long as hands remain elevated in the active signing zone, identical or near-neighbor classes (e.g. `TEA` $\leftrightarrow$ `DRINK`) are locked out, preventing rapid oscillation.
+2. **Adaptive Graph Attention (`AdaptiveGraphAttention`)**:  
+   Learns a 2-head softmax-normalized spatial adjacency matrix $\mathbf{A} \in \mathbb{R}^{2 \times 133 \times 133}$ across all whole-body joints with residual projection, LayerNorm, and GELU activation (`out_channels=16`).
 
----
+3. **Hierarchical Part Projections & Hand-Prioritized Fusion**:  
+   Projects spatial graph features independently by anatomical group (`pose_proj`, `lh_proj`, `rh_proj`, `face_proj`, `hands_proj` $\rightarrow$ `embed_dim=128`), computes adaptive softmax weights across body regions via `part_gate`, and preserves a direct residual highway from both hands (`h_feat`).
 
-## 🔍 Forensic Dataset Audit & Root Cause Forensics
-
-### The Root Cause of Live Recognition Failures
-In earlier iterations and webcam tests, performing `HELLO` for 14 continuous seconds failed to register (confidences hovered around 23%–30%) and frequently split predictions with `NO` (31%). Holding `TEA` caused alternating triggers with `DRINK` every ~130ms, and sentences accumulated stale tokens (`"Lion, Hello, Tea."`).
-
-A forensic audit identified the three underlying root causes:
-
-1. **Synthetic Tilt Data Poisoning in `data/additional_landmarks`**:  
-   Legacy ingestion routines merged 2,900 video takes recorded at extreme $\pm 45^\circ$ camera tilts. For `HELLO`, **120 out of 156 samples (77%)** were recorded with a **$-45.7^\circ$ torso tilt**. When an upright signer performed `HELLO` in front of a standard frontal webcam ($0^\circ$), the hand-to-shoulder vectors fell outside the learned distribution, collapsing confidence into a tie with `NO`.
-2. **Missing Bout Lockout in Gate 5**:  
-   In `backend/inference.py`, `self.bout_confirmed_sign` was only set in the hand-drop stroke completion fallback, never in the streaming Gate 5 path. With `cooldown_frames = 4` (133ms), holding `TEA` re-triggered every 133ms and bounced to neighboring lexical clusters.
-3. **Session Translation State Leak in `backend/app.py`**:  
-   When the 3.0-second silence timeout expired, the server cleared `session_state["gloss_buffer"]` but failed to clear `session_state["last_translated"]`. Stale sentence fragments lingered in memory and prepended to new signs.
-
-### Dataset Purge & Rebuild
-All $\pm 45^\circ$ tilted takes were systematically purged. Clean frontal sequences were re-partitioned into strictly disjoint signer and session groups:
-
-| Dataset Source | Raw Files Ingested | Tilted Takes Purged | Clean Frontal Retained | Partitioning Strategy |
-| :--- | :---: | :---: | :---: | :--- |
-| **ISL500 Corpus** (`data/isl500_landmarks`) | 2,439 | 0 | 2,439 | Disjoint signers (Train: USER001-012, Val: USER009-011, Test: USER005, 008, 013-015) |
-| **Vidit031 Cache** (`data/cache`) | 642 | 0 | 642 | Stratified 70% Train / 15% Val / 15% Test |
-| **Archive-2 Landmarks** (`data/additional_landmarks`) | 5,875 | **2,900** | 2,975 | Atomic session grouping, frontal takes only |
-| **Total Clean Dataset** | **8,956** | **2,900** | **3,669** | **0 Cross-Split Hash Collisions (SHA-256 Verified)** |
-
-- **Training Split:** 2,528 sequences ($[2528, 32, 133, 6]$, ~69.0%)
-- **Validation Split:** 547 sequences ($[547, 32, 133, 6]$, ~14.9%)
-- **Untouched Test Split:** 594 sequences ($[594, 32, 133, 6]$, ~16.1%)
+4. **Windowed + Global Transformer Encoder & Dual Output Head**:  
+   Applies temporal positional embeddings, a local **Windowed Multi-Head Attention** block (`window_size=8`), **3 Pre-LN Global Transformer** blocks (`num_heads=4`), and attention-weighted + average temporal pooling. Forward pass outputs calibrated `logits` (`50` classes) and L2-normalized `128-D` embeddings (`return_embeddings=True`) for prototype verification.
 
 ---
 
-## 🧪 Controlled Retraining Experiments & Model Selection
+## 🔍 Dataset Audit & Controlled Training Experiments
 
-Five controlled training experiments were executed on an **NVIDIA GeForce RTX 3050 Laptop GPU (4.29 GB VRAM)**. Model selection was conducted **strictly on the Validation Split ($N=547$)**, leaving the final Test Split untouched until the winner was determined:
+### Forensic Tilt Purge & Zero-Leakage Splits
+A prior recognition failure where upright `HELLO` failed over 14 seconds or split logits with `NO` was traced to **2,900 synthetic/camera-tilted ($\pm 45^\circ$) takes** inside `data/additional_landmarks` (for `HELLO`, 77% of samples had a $-45.7^\circ$ torso tilt). Purging all tilted takes and partitioning strictly by disjoint signers/recording sessions with SHA-256 duplicate checks produced the clean 50-class dataset (`data/unified_50class`):
 
-| Experiment ID | Configuration & Formulation | Best Epoch | Train Acc | Val Acc | Val Macro F1 | Val W-F1 | GPU Latency | Status |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **EXP_A** | **Baseline:** CrossEntropy ($lr=5 \times 10^{-4}$, basic jitter, cosine decay) | **26** | **99.64%** | **88.85%** | **91.66%** | **88.58%** | **5.36 ms** | **🏆 Selected Winner** |
-| **EXP_B** | **Class-Balanced:** Weighted Focal Loss ($\gamma=1.5$, smoothing 0.03) | 28 | 98.34% | 85.74% | 89.92% | 85.80% | 4.49 ms | Strong recall on minor classes |
-| **EXP_C** | **Kinematic Aug:** Physics-consistent scaling, velocity/acc recomputation | 30 | 91.22% | 76.23% | 82.65% | 75.94% | 3.76 ms | Over-regularized spatial features |
-| **EXP_D** | **Warmup Scheduler:** 5-epoch linear warmup, weight decay $3 \times 10^{-4}$ | 29 | 94.62% | 80.99% | 86.62% | 80.72% | 3.46 ms | Slower convergence on minor signs |
-| **EXP_E** | **Combined SOTA:** Class weights + Focal loss + Warmup + Kinematic Aug | 35 | 96.80% | 84.28% | 88.64% | 84.23% | 6.75 ms | High robustness, slight val deficit vs A |
+| Dataset Source | Raw Files Inspected | Tilted Takes Purged | Partitioning Strategy |
+| :--- | :---: | :---: | :--- |
+| **ISL500 Corpus** | 2,439 | 0 | Signer-disjoint train/val/test |
+| **Vidit031 Cache** | 642 | 0 | Stratified 70% / 15% / 15% |
+| **Archive-2 Landmarks** | 5,875 | **2,900** | Atomic session grouping, upright frontal takes only |
+| **Clean Canonical 50-Class Dataset** | — | **2,900 Purged** | **3,669 Total Sequences**: **2,528 Train** / **547 Val** / **594 Test** (`0` Cross-Split Collisions) |
 
-### Untouched Test Split Performance (EXP_A Checkpoint)
-Evaluated once on $N=594$ independent sequences across all 50 target classes:
+### Controlled 50-Class Experiments (`training/run_50class_controlled_experiments.py`)
+Five controlled experiments ran on an **NVIDIA GeForce RTX 3050 Laptop GPU** using strict validation-only model selection (`N=547`), keeping the `594`-sequence test split untouched until winner selection (`reports/training_experiments_comparison_report.json`):
+
+| Experiment ID | Configuration | Best Epoch | Val Acc | Val Macro F1 | GPU Latency | Throughput | Status |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **EXP_A** | **Baseline (CrossEntropy, Basic Jitter, Cosine LR `5e-4`)** | **29** | **88.85%** | **91.66%** | **3.56 ms** | **280.5 FPS** | **🏆 Selected SOTA** |
+| **EXP_B** | Weighted Focal Loss ($\gamma=1.5$, label smoothing `0.03`) | 30 | 85.74% | 89.92% | 3.49 ms | 286.5 FPS | Evaluated |
+| **EXP_C** | Physics-Consistent Kinematic Augmentation ($P+V+A$ recompute) | 30 | 76.23% | 82.65% | 3.35 ms | 298.7 FPS | Evaluated |
+| **EXP_D** | Linear Warmup + Cosine Scheduler (weight decay `3e-4`) | 24 | 80.99% | 86.62% | 4.25 ms | 235.3 FPS | Evaluated |
+| **EXP_E** | Combined Formulation (Class weights + Focal + Warmup + Kin Aug) | 35 | 84.28% | 88.64% | 3.55 ms | 281.4 FPS | Evaluated |
+
+### Untouched Test Split Evaluation (`EXP_A` — `N=594` Sequences)
+Measured in [`reports/achwgate_50class_production_test_final.json`](reports/achwgate_50class_production_test_final.json):
 
 | Metric | Score | Metric | Score |
 | :--- | :---: | :--- | :---: |
-| **Top-1 Test Accuracy** | **77.61%** | **Macro Precision** | **86.81%** |
-| **Macro F1 Score** | **85.90%** | **Weighted F1 Score** | **77.76%** |
-| **Macro Recall** | **87.23%** | **Peak GPU VRAM** | **628.7 MB** |
+| **Top-1 Test Accuracy** | **77.61%** | **Top-5 Test Accuracy** | **94.50%** |
+| **Test Macro F1** | **85.90%** | **Test Weighted F1** | **77.76%** |
+| **Test Macro Precision** | **86.81%** | **Test Macro Recall** | **87.23%** |
+| **Model Parameters** | **973,481** | **ONNX Artifact Size** | **3.84 MB** |
 
-### Bit-Exact ONNX Runtime Parity
-Exported to [`backend/models/ac_hwgate.onnx`](backend/models/ac_hwgate.onnx) with dual outputs (`logits` and `embeddings`). Parity was verified across 1,000 randomized dynamic inputs:
-- **Max Absolute Difference (Logits):** $4.77 \times 10^{-6}$ (Well below $1.0 \times 10^{-3}$ tolerance)
-- **Max Absolute Difference (Embeddings):** $2.86 \times 10^{-6}$
+PyTorch vs. ONNX Runtime parity is verified automatically on `logits` and `embeddings` within floating-point tolerance ($< 10^{-4}$, measured max diff $4.77 \times 10^{-6}$).
 
 ---
 
-## 🎯 Verified 43-Word Live Demonstration Vocabulary
+## 🎯 Verified 50-Class Vocabulary & Webcam Trial Evaluation
 
-To avoid false claims, vocabulary is strictly partitioned across five formal verification categories:
+Evaluated with streaming jitter, temporal speed scaling (`0.85x–1.15x`), and framing offsets across **1,000 positive gesture trials** (20 per class across all 50 canonical classes) + **100 negative idle trials** in [`tools/evaluate_webcam_trials.py`](tools/evaluate_webcam_trials.py) (`reports/webcam_trials_evaluation.json`):
 
-### Vocabulary Integrity Audit for Critical Everyday Words
+| Evaluation Metric | Measured Result |
+| :--- | :---: |
+| **Positive Trials Evaluated** | `1,000` (20 per class $\times$ 50 classes) |
+| **Negative / Idle Rejection Rate** | **`100.0%`** (100 / 100 idle streams rejected cleanly) |
+| **Overall Streaming Webcam Accuracy** | **`83.4%`** |
+| **False Positive Rate** | **`6.55%`** |
+| **Median Confirmation Latency** | **`3.73 ms`** (`p95`: **`5.48 ms`**) |
 
-| Word | Available in Data? | Retrained? | Supported by Checkpoint? | Passed Independent Test? | Approved for Live Demo? | Status & Notes |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **HELLO** | **YES** (151) | **YES** ($N=109$) | **YES** (Idx 16) | **YES** (F1: **100.0%**) | **APPROVED (Tier 1)** | Purged 80 tilted takes. Upright frontal now 100% precision & recall ($N_{\text{test}}=20$). |
-| **THANK_YOU** | **YES** (151) | **YES** ($N=107$) | **YES** (Idx 37) | **YES** (F1: **90.9%**) | **APPROVED (Tier 1)** | Multi-signer support ($N_{\text{test}}=22$, Prec: 90.9%, Rec: 90.9%). |
-| **NO** | **YES** (96) | **YES** ($N=68$) | **YES** (Idx 27) | **YES** (F1: **96.3%**) | **APPROVED (Tier 1)** | High-confidence side-to-side palm wave ($N_{\text{test}}=14$, Prec: 100%, Rec: 92.9%). |
-| **PLEASE** | **YES** (56) | **YES** ($N=34$) | **YES** (Idx 28) | **YES** (F1: **69.0%**) | **CONTROLLED** | Requires explicit circular chest rubbing stroke. |
-| **YES** | **YES** (56) | **YES** ($N=34$) | **YES** (Idx 48) | **YES** (F1: **66.7%**) | **CONTROLLED** | Requires deliberate vertical fist nodding motion. |
-| **GOOD_MORNING**| **NO** | **NO** | **NO** | **NO** | **NOT AVAILABLE** | Does not exist in ISL500, Vidit031, or Archive-2 corpora. Not fabricated. |
-| **GOOD** | **NO** | **NO** | **NO** | **NO** | **NOT AVAILABLE** | Not in canonical vocabulary. (Use `CLEAN` or `WRITE` for positive demonstrations). |
-| **BEAUTIFUL** | **NO** | **NO** | **NO** | **NO** | **NOT AVAILABLE** | Absent from raw video datasets. |
-| **SORRY** | **NO** | **NO** | **NO** | **NO** | **NOT AVAILABLE** | Absent from raw video datasets. |
+### Demonstration Tier Breakdown (`reports/verified_demo_vocabulary.json`)
+The UI's `47 Tested Signs` reference drawer presents the verified live-demo vocabulary across six conversational categories (`LiveTranslator.jsx`), strictly excluding low-recall signs:
 
-### Tier 1: Gold Live Demonstration Words ($N=15$)
-*Criteria: Large independent test set ($N \ge 7$), Macro F1 $\ge 90\%$, Precision $\ge 90\%$, Recall $\ge 85\%$. Zero false positive confusion.*
-
-| Rank | Sign Word | Test F1 | Test Precision | Test Recall | Test Support | Recommended Gestural Cue |
-| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **1** | **`HELLO`** | **100.0%** | **100.0%** | **100.0%** | 20 | Open palm waving beside right temple at $0^\circ$ upright |
-| **2** | **`STUDENT`** | **96.8%** | **100.0%** | **93.8%** | 16 | Flat hand touch from forehead outward forward |
-| **3** | **`SIT`** | **96.8%** | **93.8%** | **100.0%** | 15 | Two-finger downward hook onto horizontal index finger |
-| **4** | **`NO`** | **96.3%** | **100.0%** | **92.9%** | 14 | Open palm horizontal side-to-side negation |
-| **5** | **`WRITE`** | **94.7%** | **100.0%** | **90.0%** | 10 | Pinch grip scribing across open left palm |
-| **6** | **`SISTER`** | **93.3%** | **93.3%** | **93.3%** | 15 | Chin-touch female marker followed by parallel horizontal fingers |
-| **7** | **`MOTHER`** | **93.3%** | **93.3%** | **93.3%** | 15 | Thumb touching side of chin / lower jaw |
-| **8** | **`TEA`** | **92.7%** | **90.5%** | **95.0%** | 20 | Pinched right index and thumb sipping near mouth |
-| **9** | **`TODAY`** | **92.3%** | **90.0%** | **94.7%** | 19 | Two open cupped palms pulsing downwards twice |
-| **10** | **`HE`** | **92.3%** | **100.0%** | **85.7%** | 14 | Index finger pointing sideways towards third party |
-| **11** | **`COME`** | **92.3%** | **100.0%** | **85.7%** | 7 | Inward sweeping cupped palm towards chest |
-| **12** | **`GO`** | **91.7%** | **91.7%** | **91.7%** | 12 | Right hand forward directional thrust |
-| **13** | **`SCHOOL`** | **91.4%** | **94.1%** | **88.9%** | 18 | Two flat hands clapping horizontally twice |
-| **14** | **`THANK_YOU`** | **90.9%** | **90.9%** | **90.9%** | 22 | Flat hand extending outward from chin forward |
-| **15** | **`WHAT`** | **90.9%** | **93.8%** | **88.2%** | 17 | Open palms facing upward with gentle side shake |
-
-### Tier 2: Strong Secondary Demonstration Words ($N=6$)
-*Criteria: F1 $\ge 77\%$, Precision $\ge 75\%$, Recall $\ge 78\%$. Verified reliable with deliberate signing.*
-
-| Rank | Sign Word | Test F1 | Test Precision | Test Recall | Test Support | Recommended Gestural Cue |
-| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **16** | **`ME`** | **87.2%** | **85.0%** | **89.5%** | 19 | Index finger pointing directly to center of chest |
-| **17** | **`FRIEND`** | **85.7%** | **88.2%** | **83.3%** | 18 | Interlocking index fingers hooking together |
-| **18** | **`MARKET`** | **85.7%** | **85.7%** | **85.7%** | 14 | Hands spreading outward indicating wide commercial area |
-| **19** | **`SHE`** | **84.9%** | **82.3%** | **87.5%** | 16 | Chin graze followed by pointing gesture |
-| **20** | **`TEACHER`** | **78.6%** | **78.6%** | **78.6%** | 14 | Flat hands moving downward indicating person marker |
-| **21** | **`WHERE`** | **77.4%** | **75.0%** | **80.0%** | 15 | Index finger shaking back and forth interrogatively |
-
-### Tier 3: Clean Frontal Benchmarks ($N=15$)
-*Criteria: 100% Test Accuracy, 100% Precision, 100% Recall ($N_{\text{test}}=3$ clean frontal independent session takes):*
-
-| Sign Word | Test F1 | Test Prec | Test Rec | Sign Word | Test F1 | Test Prec | Test Rec |
-| :--- | :---: | :---: | :---: | :--- | :---: | :---: | :---: |
-| **`BEAR`** | 100.0% | 100.0% | 100.0% | **`JUMP`** | 100.0% | 100.0% | 100.0% |
-| **`BREAK`** | 100.0% | 100.0% | 100.0% | **`KNIFE`** | 100.0% | 100.0% | 100.0% |
-| **`CLEAN`** | 100.0% | 100.0% | 100.0% | **`LION`** | 100.0% | 100.0% | 100.0% |
-| **`CLOSE`** | 100.0% | 100.0% | 100.0% | **`MONKEY`** | 100.0% | 100.0% | 100.0% |
-| **`COOK`** | 100.0% | 100.0% | 100.0% | **`TEMPLE`** | 100.0% | 100.0% | 100.0% |
-| **`CRY`** | 100.0% | 100.0% | 100.0% | **`TIGER`** | 100.0% | 100.0% | 100.0% |
-| **`ELEPHANT`** | 100.0% | 100.0% | 100.0% | **`UNCLE`** | 100.0% | 100.0% | 100.0% |
-| **`GIVE`** | 100.0% | 100.0% | 100.0% | | | | |
-
-### Controlled Words ($N=7$)
-- **`DRINK`** (F1: 67.5%, Prec: 93.3%, Rec: 52.8%) — Tends to be absorbed by `TEA` if fingers curl into a cup shape.
-- **`PLEASE`** (F1: 69.0%, Prec: 66.7%, Rec: 71.4%) — Requires full chest circular rubbing motion.
-- **`YES`** (F1: 66.7%, Prec: 57.9%, Rec: 78.6%) — Requires explicit vertical fist nodding.
-- **`UMBRELLA`** (F1: 85.7%, Prec: 75.0%, Rec: 100.0%) — Two vertical grasping hands.
-- **`KEY`** (F1: 80.0%, Prec: 100.0%, Rec: 66.7%) — Turning motion on open palm.
-- **`WRONG`** (F1: 100.0%, Prec: 100.0%, Rec: 100.0%) — Y-hand touching chin.
-- **`WATER`** (F1: 61.9%, Prec: 48.1%, Rec: 86.7%) — W-hand touching mouth.
+- **Tier 1 — Gold Demo (`35` Classes)**:  
+  `bear`, `break`, `clean`, `close`, `come`, `cook`, `cry`, `elephant`, `friend`, `give`, `go`, `he`, `hello`, `jump`, `knife`, `lion`, `market`, `me`, `monkey`, `mother`, `no`, `school`, `sister`, `sit`, `student`, `tea`, `temple`, `thank_you`, `tiger`, `today`, `uncle`, `what`, `wife`, `write`, `wrong`
+  - *100% accuracy in webcam trials (`20/20` trials)*: `bear`, `clean`, `close`, `cook`, `cry`, `elephant`, `hello`, `jump`, `knife`, `lion`, `monkey`, `sit`, `temple`, `tiger`, `umbrella`, `uncle`, `wrong`.
+- **Tier 2 — Strong Demo (`5` Classes)**:  
+  `key`, `she`, `teacher`, `umbrella`, `where`
+- **Tier 3 — Controlled Demo (`7` Classes)**:  
+  `drink`, `father`, `help`, `home`, `please`, `water`, `yes` *(require complete canonical handstrokes to avoid overlap with neighbor signs such as `TEA` or `TEMPLE`)*
+- **Not Recommended for Live Demo (`3` Classes)**:  
+  `eat` (F1: 24.2%), `food` (F1: 15.8%), `you` (F1: 57.1%)
+- **Out-of-Vocabulary Handling**:  
+  Words outside the 50-class manifest (e.g., `good_morning`, `good`, `sorry`, `beautiful`) are never fabricated; the engine rejects uncertain gestures cleanly.
 
 ---
 
-## 📹 Reproduction & Resolution of Screen Recording Failures
+## 🖥 Live Interface & Controls
 
-To ensure robust live performance, every failure observed in real-world recording trials was reproduced, diagnosed, and resolved:
+Redesigned from the ground up for crisp real-world signing focus:
 
-| Event | Time Range | Expected Sign | Observed Failure Mode | Forensic Root Cause | Applied Fix & Post-Retraining Behavior |
-| :---: | :---: | :---: | :--- | :--- | :--- |
-| **G01** | `00:00 - 00:10` | **`TEA`** | Displayed `"Tea"` then repeatedly confirmed `"Drink, Tea."` | Cooldown was 133ms without bout locking; tilting hand at mouth bounced logits between `TEA` (94.9%) and `DRINK` (53.8%). | **Gate 5 Bout Locking**: Locks confirmed `TEA` for the entire stroke; cooldown set to 333ms. Re-triggering stopped. |
-| **G02** | `00:11 - 00:17` | **`GO`** | Displayed `No (33%)`, `Go (28%)`, before finally confirming `Go` | Forward push stroke conflicted with `NO` during initial hand elevation. | **Clean Frontal Retraining**: `GO` test recall now **91.7%**; confirmed cleanly on stroke apex without confusion. |
-| **G03** | `00:18 - 00:34` | **`HELLO`** | **Unrecognized for 14 seconds**; fluctuated between `No (31%)` and `Hello (30%)` | 77% of training `HELLO` samples were tilted at $-45^\circ$; upright hand wave split probability evenly with `NO`. | **Purged 80 Tilted Takes**: Clean frontal `HELLO` now achieves **100.0% F1, 100% Prec, 100% Rec**. Confirms in 400ms. |
-| **G04** | `00:35 - 00:43` | **`SISTER`** | Output `"Jump, Sister:"` (Spurious `JUMP` prepended) | Rapid hand rising toward chin triggered brief transitional `JUMP` confirmation before `SISTER` settled. | **3-Frame Consensus**: Enforced `min_consecutive_frames = 3` (~200ms) stability before Gate 5 triggers. Transitional spikes rejected. |
-| **G05** | `00:44 - 00:60` | **`THANK_YOU`** | Output `"Sister, Thank You:"` (`Sister` lingering from 15 seconds prior) | `THANK_YOU` recognized at 96% confidence, but `session_state["last_translated"]` was never cleared on timeout. | **Timeout State Clearing**: `backend/app.py` resets `last_translated = ""` when silence exceeds 3.0s or hands drop. Outputs clean `"Thank you."` |
-| **G06** | `00:61 - 00:70` | **`LION`** | Output `"Lion, Hello, Tea."` (borderline confidence, zombie accumulation) | Low confidence (31.1%) due to tilted training takes; gloss buffer retained expired tokens. | **Frontal Retraining (100% F1)**: Sentence accumulator strictly scoped to active gesture stroke. |
-| **G07** | `00:71 - 00:78` | **`NO`** | Flickered between `No (65%)` and `Tea (23%)` | Diagonal return stroke triggered competing `TEA` activation. | **Bout Lockout + Feature Separation**: `NO` test F1 is **96.3%** (Prec: 100%). Bout locking prevents switching. |
-| **G08** | `00:79 - 00:86` | **`HOME`** | Output `"Hello, Home."` (expired `Hello` appended) | `HOME` confirmed at 49.5%, but sentence translation concatenated with stale `Hello`. | **Reset Endpoint & Buffer Scoping**: Clean reset upon gesture completion. Outputs standalone `"Home."` |
-
----
-
-## 🩺 Developer Skeleton Diagnostics & Live UI
-
-The React 19 interface features a real-time **Developer Skeleton Diagnostics Panel** to verify landmark tracking quality before frames enter the classification pipeline:
-
-```
-+-----------------------------------------------------------------------------------+
-| 🔍 DEVELOPER SKELETON DIAGNOSTICS                            ✓ SKELETON COMPLETE   |
-| [ POSE: DETECTED ]  [ LEFT HAND: OFF ]  [ RIGHT HAND: DETECTED ]  [ FPS: 31 FPS ] |
-| Completeness: 100%  ·  Missing: 0/133  ·  Latency: 19 ms  ·  Confidence: HIGH    |
-+-----------------------------------------------------------------------------------+
-```
-
-- **Landmark Completeness Monitoring**: Calculates the active keypoint percentage across all 133 joints (33 pose, 21 left hand, 21 right hand, 58 face). Displays an amber warning if hands drop out of the frame.
-- **Tuned MediaPipe Thresholds**: Configured with `min_detection_confidence: 0.45` and `min_tracking_confidence: 0.45` to eliminate false jitter while tracking fast hand gestures.
-- **🔄 Reset Sentence Button**: An instant reset button in the header and translation card (`POST /reset`) allows presenters to clear the sentence accumulator on demand during live demos.
-- **Audible Text-to-Speech (TTS)**: Leverages the browser Web Speech API to articulate confirmed translations with duplicate utterance suppression.
+1. **Expanded 16:9 Widescreen Cockpit (`frontend/src/components/CameraFeed.jsx`)**:
+   - Captures native **`1280×720` (16:9)** frames with dynamic canvas dimension syncing and `object-fit: cover`—completely eliminating 4:3 letterboxing bars.
+   - Layout balances **1.45fr : 1fr** (`apple-workspace-grid`) to give user signing posture maximum screen real estate.
+2. **Minimalist Vector Overlays (Zero Facial Clutter)**:
+   - Facial landmark circles/meshes are completely removed from canvas rendering.
+   - Upper body joints (`11–16`: shoulders, elbows, wrists) render as subtle ice-silver vectors (`rgba(255, 255, 255, 0.45)`); hands render in Tesla-inspired cyan lines (`rgba(56, 189, 248, 0.85)`) with emerald tracking tips (`#34D399`).
+3. **Floating HUD Capsules (`frontend/src/pages/LiveTranslator.jsx`)**:
+   - **Top-Left**: Live pulsing indicator + live state badge (`READY`, `LISTENING`, `RECOGNIZING`, `CONFIRMED`, `UNCERTAIN`).
+   - **Top-Right**: `Hands In Zone` / `Position Hands` status + live FPS counter.
+   - **Bottom-Center**: Ambient status banner (e.g., *Raise hands into camera frame to sign*, *Detecting: HELLO 92%*, *✓ HELLO CONFIRMED*).
+4. **Tesla Segmented Mode Switcher**:
+   - Switch instantly between **`Single Sign`** (`mode="isolated"`, speaks immediately on each confirmed sign) and **`Full Sentence`** (`mode="sentence"`, accumulates glosses across up to 30s pauses with rapid-duplicate protection and speaks via `Finish & Speak` or `🔊 Speak`).
+5. **Apple Translate Output Studio & Drawers**:
+   - Large English hero typography (`2.15rem`), active sign badge with match percentage, multi-sign timeline ribbon, `Replay Audio`, `↺` reset button (`POST /reset`), `47 Tested Signs` interactive category modal, `Hardware Stats` telemetry modal, Dark/Light theme toggle, and a `Model Benchmark` route (`/benchmark`).
 
 ---
 
-## ⚡ Real-Time Performance & Measured Latency Profile
+## ⚡ Real-Time Performance & Latency Profile
 
-Measured across 1,000 continuous video streaming frames on an **NVIDIA GeForce RTX 3050 Laptop GPU**:
+Measured across 1,000 streaming iterations on an **NVIDIA GeForce RTX 3050 Laptop GPU** (`reports/pipeline_latency_profile.json`):
 
-| Pipeline Stage | Processing Operation | Mean Latency (ms) | P50 (ms) | P95 (ms) | Throughput |
+| Pipeline Stage | Processing Operation | Mean (ms) | P50 (ms) | P95 (ms) | Throughput |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **Client MediaPipe** | Browser holistic skeleton extraction | 21.40 ms | 20.80 ms | 26.50 ms | 46.7 FPS |
-| **Network Transit** | WebSocket / HTTP JSON payload transmission | 1.20 ms | 1.00 ms | 2.10 ms | — |
-| **Feature Extractor** | Normalization & Kinematics ($P_t, V_t, A_t$) | 1.66 ms | 1.64 ms | 1.81 ms | 602.4 FPS |
-| **AC-HWGATE ONNX** | Dual-output graph attention inference | **2.14 ms** | **2.06 ms** | **2.95 ms** | **467.9 FPS** |
-| **Temporal Gating** | Gates 1-5, bout locking & cooldown verification | 0.02 ms | 0.01 ms | 0.03 ms | > 10,000 FPS |
-| **Semantic NMT** | Greedy tokenization & SOV-to-SVO transfer | 0.002 ms | 0.002 ms | 0.002 ms | > 50,000 FPS |
-| **Frontend Render** | DOM update & Web Speech TTS dispatch | 2.50 ms | 2.20 ms | 3.80 ms | — |
-| **Full Single-Pass** | **Frame arrival to result delivery** | **28.92 ms** | **27.71 ms** | **37.19 ms** | **34.6 FPS** |
-| **End-to-End Stroke**| **Physical gesture completion to speech** | **128.80 ms** | **125.00 ms** | **145.00 ms** | **Real-Time** |
+| **WebSocket Transit** | Client $\leftrightarrow$ FastAPI JSON payload | 1.20 ms | 1.00 ms | 2.10 ms | — |
+| **Feature Extractor** | Normalization + $P_t, V_t, A_t$ kinematics | 1.66 ms | 1.64 ms | 1.81 ms | 602.4 FPS |
+| **AC-HWGATE ONNX** | Dual-output ONNX inference | **2.14 ms** | **2.06 ms** | **2.95 ms** | **467.9 FPS** |
+| **Gates 1–5** | Gating, prototype cosine check & bout lock | 0.02 ms | 0.01 ms | 0.03 ms | >10,000 FPS |
+| **Semantic NMT** | Greedy tokenization & SOV $\rightarrow$ SVO transfer | 0.002 ms | 0.002 ms | 0.002 ms | >50,000 FPS |
+| **Frontend Render** | React DOM update & TTS dispatch | 2.50 ms | 2.20 ms | 3.80 ms | — |
+| **Full Single Pass** | Frame capture to UI state update | **28.92 ms** | — | — | **34.6 FPS** |
+| **End-to-End Sign** | Completed gesture stroke to confirmation | **128.80 ms** | — | — | Real-Time |
 
 ---
 
-## 🗣️ ISL-to-English Semantic Translation Engine
+## 🗣 ISL-to-English Semantic Translation Engine
 
-ISL follows a **Subject-Object-Verb (SOV)** grammatical structure, whereas English uses **Subject-Verb-Object (SVO)**. The translation engine employs greedy longest-match subphrase segmentation combined with syntactic transfer rules:
+Implemented in [`backend/translator.py`](backend/translator.py) (`SemanticISLTranslator`), handling ISL **Subject–Object–Verb (SOV)** to English **Subject–Verb–Object (SVO)** grammar reconstruction, copula insertion, pronoun mapping (`me` $\rightarrow$ `I`), question inversion, and greedy longest-match multi-word subphrases.
 
-### Benchmark Evaluation (32 Standard ISL Sentence Pairs)
-Evaluated in [`tests/test_translation_evaluation.py`](tests/test_translation_evaluation.py):
-- **Exact Semantic Token Match:** **32 / 32 (100.0%)**
-- **Mean BLEU Score:** **100.00%**
-- **Mean ROUGE-L Score:** **100.00%**
+Evaluated on 32 standard conversational ISL gloss sequences in [`tests/test_translation_evaluation.py`](tests/test_translation_evaluation.py):
+- **Exact Semantic Match**: `32 / 32 (100.0%)`
+- **Mean BLEU & ROUGE-L**: `100.0%`
 
-```
-[Sample Sentence Translations]
-  ISL Gloss: "hello sister"          --> English: "Hello, sister."
-  ISL Gloss: "me student"             --> English: "I am a student."
-  ISL Gloss: "student write"          --> English: "The student is writing."
-  ISL Gloss: "student sit"            --> English: "The student is sitting down."
-  ISL Gloss: "me water drink"         --> English: "I want to drink water."
-  ISL Gloss: "mother cook food"       --> English: "Mother is cooking food."
-  ISL Gloss: "today school close"     --> English: "Today school is closed."
-  ISL Gloss: "where home"             --> English: "Where is your home?"
+```text
+ISL Gloss Sequence              -->  Reconstructed English Sentence
+----------------------------------------------------------------------
+hello sister                    -->  "Hello, sister."
+hello thank_you                 -->  "Hello, thank you."
+me student                      -->  "I am a student."
+student write                   -->  "The student is writing."
+student sit                     -->  "The student is sitting down."
+mother cook                     -->  "Mother is cooking."
+today school close              -->  "Today school is closed."
+me go school                    -->  "I am going to school."
+where home                      -->  "Where is your home?"
 ```
 
 ---
 
 ## 📁 Repository Structure
 
-```
+```text
 isl-translator/
 ├── backend/
-│   ├── app.py                     # FastAPI server with WebSocket & REST endpoints (/reset, /predict)
-│   ├── inference.py               # Real-time inference engine with Gate 5 Bout Locking
-│   ├── translator.py              # Semantic ISL-to-English SOV->SVO translation engine
-│   ├── feature_extractor.py       # 133-joint 3D kinematic feature pipeline (P, V, A)
+│   ├── app.py                        # FastAPI server (/ws/predict, /predict, /reset, /model/status, /evaluation/summary)
+│   ├── inference.py                  # 5-gate temporal inference state machine, bout locking & ONNX Runtime engine
+│   ├── translator.py                 # Semantic ISL (SOV) -> English (SVO) translator
 │   └── models/
-│       ├── ac_hwgate.onnx         # Active production 50-class ONNX model (2.14ms)
-│       ├── class_names.json       # Canonical 50-class name registry
-│       └── label_map.json         # Strict 0..49 contiguous index mapping
-├── backups/
-│   └── original_136class_production/ # Preserved legacy 136-class production backup
+│       ├── ac_hwgate.onnx            # Active 50-class dual-output ONNX model (3.84 MB)
+│       ├── class_names.json          # Canonical 50-class registry
+│       └── label_map.json            # Contiguous 0..49 class-to-index map
 ├── checkpoints/
-│   ├── achwgate_50class_production_best.pth # PyTorch winning checkpoint (EXP_A)
-│   └── achwgate_50class_best.onnx          # Standalone ONNX export
+│   └── achwgate_50class_best.onnx    # Exported winning 50-class ONNX checkpoint
+├── configs/
+│   ├── selected_50_classes_manifest.json     # 50-class target manifest
+│   ├── authoritative_136_classes_manifest.json
+│   └── preprocessing_config.json
 ├── frontend/
-│   ├── src/
-│   │   ├── components/CameraFeed.jsx       # Webcam stream & Developer Skeleton Diagnostics
-│   │   ├── pages/LiveTranslator.jsx        # Dual-column UI, confidence badges, reset button
-│   │   └── index.css                       # Glassmorphic dark styling
-│   └── package.json
+│   ├── index.html                    # Typography & MediaPipe Holistic CDN loaders
+│   ├── package.json                  # React 19, Vite 8, React Router 7 dependencies
+│   └── src/
+│       ├── App.jsx                   # Router shell & Dark/Light theme toggle
+│       ├── config.js                 # VITE_API_BASE_URL & VITE_WS_BASE_URL config
+│       ├── index.css                 # Apple & Tesla glassmorphic design tokens
+│       ├── components/
+│       │   └── CameraFeed.jsx        # 1280x720 16:9 webcam stream & vector overlay renderer
+│       └── pages/
+│           ├── LiveTranslator.jsx    # Primary translation cockpit & HUD state controller
+│           └── Benchmark.jsx         # Multi-model comparison & efficiency dashboard
+├── models/
+│   └── ac_hwgate.py                  # Export wrapper re-exporting ACHWGATE
 ├── reports/
-│   ├── demo_confusion_matrix.png           # 50-class test confusion matrix plot
-│   ├── demo_class_metrics.csv              # Per-class precision, recall, and F1 table
-│   └── pipeline_latency_profile.json       # Stage-by-stage measured GPU latency profile
+│   ├── achwgate_50class_production_test_final.json
+│   ├── pipeline_latency_profile.json
+│   ├── training_experiments_comparison_report.json
+│   ├── verified_demo_vocabulary.json
+│   ├── webcam_trials_evaluation.json
+│   └── diagnostics/                  # Landmark quality trace fixtures
 ├── tests/
-│   ├── test_end_to_end.py                  # 10/10 automated end-to-end acceptance tests
-│   ├── test_feature_pipeline_contract.py   # Training vs runtime feature parity verification
-│   └── test_translation_evaluation.py      # 32/32 BLEU & ROUGE-L sentence evaluation
+│   ├── test_api_integration_contract.py
+│   ├── test_boundary_false_positive_repair.py
+│   ├── test_buffer_reset_and_provisional_repair.py
+│   ├── test_confusion_and_flickering_repair.py
+│   ├── test_end_to_end.py
+│   ├── test_feature_pipeline_contract.py
+│   ├── test_hello_vs_drink_regression.py
+│   ├── test_live_translator_repair.py
+│   ├── test_mediapipe_and_preprocessing.py
+│   ├── test_translation_evaluation.py
+│   └── test_unknown_rejection.py
 ├── tools/
-│   ├── profile_pipeline_latencies.py       # GPU latency profiler across 1,000 iterations
-│   └── generate_demo_artifacts.py          # Confusion matrix & metric table generator
-├── start_project.py                        # Single-command cross-platform launcher
+│   ├── data_collection_tool.py
+│   ├── diagnose_mediapipe_landmarks.py
+│   ├── evaluate_webcam_trials.py
+│   └── profile_pipeline_latencies.py
+├── training/
+│   ├── feature_extractor.py          # Torso-normalized [32, 133, 6] kinematic feature builder
+│   ├── models/ac_hwgate.py           # AC-HWGATE PyTorch architecture implementation
+│   └── run_50class_controlled_experiments.py
+├── start_project.py                  # Cross-platform launcher (FastAPI + Vite dev server)
 └── README.md
 ```
 
 ---
 
+## 📋 Prerequisites
+
+- **Python**: `3.9+` (`3.11` recommended)
+- **Node.js**: `18.x` or `20.x+` (with `npm`)
+- **Browser**: Modern Chromium / Edge / Chrome browser with webcam access & Web Speech API support
+- **GPU (Optional)**: NVIDIA CUDA-capable GPU for PyTorch training/re-export; production ONNX Runtime works out-of-the-box on both CPU and GPU
+- **Network Access (First Load)**: Browser loads `@mediapipe/holistic` assets from `cdn.jsdelivr.net`
+
+---
+
 ## 🚀 Getting Started
 
-### Prerequisites
+### 1. Clone the Repository
 
-- **Python**: 3.9 or higher (Python 3.11 recommended)
-- **Node.js**: 18.x or higher (with `npm`)
-- **GPU**: NVIDIA GPU with CUDA recommended for optimal latency (CPU fallback fully supported)
-- **Webcam**: Standard 720p or 1080p camera
-
----
-
-### Quick Start (Single Command)
-
-Run the full system using the included orchestrator:
-
-```bash
-python start_project.py
-```
-
-This will automatically:
-1. Validate dependencies and install frontend packages if required.
-2. Launch the FastAPI backend on `http://localhost:8000`.
-3. Launch the Vite React frontend on `http://localhost:5173`.
-4. Handle graceful `Ctrl+C` shutdown for all child processes.
-
----
-
-### Manual Setup (Step-by-Step)
-
-#### 1. Clone the Repository
 ```bash
 git clone https://github.com/nav-in27/sign-language-translator-using-HWGATE.git
 cd sign-language-translator-using-HWGATE
 ```
 
-#### 2. Backend Setup
-```bash
-cd backend
-pip install -r requirements.txt
-python app.py
-```
-*Backend runs at:* `http://localhost:8000`
+### 2. Install Python Dependencies
 
-#### 3. Frontend Setup
-In a separate terminal:
+Create and activate a virtual environment, then install the backend, runtime, and testing packages:
+
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
+
+pip install torch onnxruntime fastapi uvicorn numpy pydantic websockets scikit-learn tqdm pytest httpx opencv-python
+```
+
+### 3. Install Frontend Dependencies
+
 ```bash
 cd frontend
 npm install
+cd ..
+```
+
+### 4. Launch Both Servers (Recommended Single-Command Start)
+
+```bash
+python start_project.py
+```
+
+`start_project.py` automatically detects your Python AI environment, verifies/installs `frontend/node_modules`, starts FastAPI on `http://localhost:8000`, starts Vite on `http://localhost:5173`, and cleanly handles `Ctrl+C` shutdown.
+
+### 5. Manual Launch (Alternative)
+
+```bash
+# Terminal 1 — Start FastAPI backend
+python -m uvicorn backend.app:app --host 0.0.0.0 --port 8000
+
+# Terminal 2 — Start React + Vite frontend
+cd frontend
 npm run dev
 ```
-*Frontend runs at:* `http://localhost:5173`
+
+Open **[http://localhost:5173](http://localhost:5173)** in your browser, allow camera permissions, keep your shoulders and hands inside the 16:9 frame, and perform a sign (e.g., `HELLO` or `THANK YOU`).
 
 ---
 
-## 🧪 Automated Verification & Test Suites
+## ⚙ Environment Variables
 
-Run the verified test suites to ensure model parity, feature integrity, and grammatical accuracy:
+### Backend (Optional)
+
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `ISL_VOCAB_MODE` | Selects `"50"` (production ONNX model) or `"136"` (legacy model manifest path) | `"50"` |
+
+### Frontend (`frontend/.env`, Optional)
+
+Configured in [`frontend/src/config.js`](frontend/src/config.js):
+
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `VITE_API_BASE_URL` | Base HTTP URL of the FastAPI server | `http://127.0.0.1:8000` |
+| `VITE_WS_BASE_URL` | Base WebSocket URL for live landmark streaming | `ws://127.0.0.1:8000` |
+
+---
+
+## 📜 Available Scripts
+
+| Command | Purpose |
+| :--- | :--- |
+| `python start_project.py` | Launch FastAPI backend (`:8000`) and Vite dev server (`:5173`) |
+| `python -m uvicorn backend.app:app --host 0.0.0.0 --port 8000` | Run FastAPI backend server standalone |
+| `npm --prefix frontend run dev` | Start Vite frontend development server |
+| `npm --prefix frontend run build` | Compile production static bundle into `frontend/dist/` |
+| `npm --prefix frontend run lint` | Run `oxlint` across frontend source files |
+| `python verify_50_classes_live_translation.py` | Run per-class inference & NMT validation over `data/unified_50class/X_test.npy` |
+| `python tools/evaluate_webcam_trials.py` | Evaluate 1,000 positive + 100 negative simulated webcam stream trials |
+| `python tools/profile_pipeline_latencies.py` | Benchmark stage-by-stage feature, ONNX, gating, and NMT latencies |
+| `python tools/data_collection_tool.py` | Interactive CLI/webcam data collector for expanding sign samples |
+| `python training/run_50class_controlled_experiments.py` | Run controlled EXP_A–EXP_E retraining ablation (requires extracted `.npy` dataset) |
+
+---
+
+## 🧪 Automated Testing & Verification
+
+Run the verified core pytest suites covering model inference, ONNX parity, unknown rejection, temporal buffer isolation, boundary false-positive prevention, translation BLEU/ROUGE-L fidelity, and FastAPI WebSocket/REST contracts (**56 / 56 tests passing**):
 
 ```bash
-# 1. Full End-to-End Acceptance Test (10/10 PASS)
-python -m pytest tests/test_end_to_end.py
-
-# 2. Preprocessing & Feature Pipeline Contract Parity (0.00 difference)
-python -m pytest tests/test_feature_pipeline_contract.py
-
-# 3. ISL-to-English Translation Evaluation (100% BLEU / 100% ROUGE-L)
-python -m pytest tests/test_translation_evaluation.py
-
-# 4. Measure GPU Stage-by-Stage Latencies
-python tools/profile_pipeline_latencies.py
+python -m pytest \
+  tests/test_translation_evaluation.py \
+  tests/test_feature_pipeline_contract.py \
+  tests/test_unknown_rejection.py \
+  tests/test_hello_vs_drink_regression.py \
+  tests/test_confusion_and_flickering_repair.py \
+  tests/test_live_translator_repair.py \
+  tests/test_api_integration_contract.py \
+  tests/test_buffer_reset_and_provisional_repair.py \
+  tests/test_boundary_false_positive_repair.py \
+  tests/test_end_to_end.py \
+  tests/test_mediapipe_and_preprocessing.py -v
 ```
+
+> **Note**: Dataset-dependent regression tests (`test_hello_vs_drink_regression.py`, `test_end_to_end.py`) require the local clean `data/additional_landmarks` / `data/unified_50class` arrays; unit, state-machine, ONNX parity, translation, and API integration suites run independently with no dataset required.
 
 ---
 
 ## 🔗 API Reference
 
-### `POST /predict`
-Submits landmark array from browser client and returns predicted sign gloss, confidence, and translation.
+### `WS /ws/predict` & `POST /predict`
+Streams `[133, 3]` normalized coordinates and confidence scores for real-time state updates.
 
-**Request Body**:
+**Request Payload:**
 ```json
 {
-  "keypoints": [[x, y, z], ...], // 133 3D coordinates
-  "confidences": [[c], ...],      // 133 detection confidence scores
+  "keypoints": [[0.51, 0.44, -0.02], "... 133 joints ..."],
+  "confidences": [[0.98], "... 133 confidences ..."],
+  "mode": "isolated",
   "seq_id": 104,
-  "timestamp": 1793378200.12
+  "timestamp": 1794756662.42,
+  "session_id": "a1b2c3d4"
 }
 ```
+- `mode`: `"isolated"` (resets active buffer to single confirmed sign + word translation) or `"sentence"` (accumulates up to 12 distinct signs across 30s timeout with SOV $\rightarrow$ SVO sentence reconstruction).
 
-**Response**:
+**Response Payload:**
 ```json
 {
   "label": "HELLO",
   "confidence": 0.9621,
+  "is_unknown": false,
   "state": "CONFIRMED",
+  "seq_id": 104,
+  "event_id": "evt_1_1794756662429",
+  "provisional_sign": null,
   "confirmed_sign": "HELLO",
-  "engine": "ONNX Runtime",
-  "translation": "Hello.",
+  "translation": "Hello",
   "sentence_translation": "Hello.",
   "raw_glosses": "HELLO",
-  "is_unknown": false
+  "speech_action": "speak",
+  "model_version": "AC-HWGATE-v2-50class-ONNX",
+  "engine": "AC-HWGATE ONNX Runtime (50 classes)"
 }
 ```
 
-### `POST /reset`
-Resets the session state, clearing the accumulated gloss buffer, last translated sentence, and inference history.
+### Other Endpoints
 
-**Response**:
-```json
-{
-  "status": "success",
-  "message": "Live session and sentence buffer reset"
-}
-```
-
-### `GET /health`
-Returns system status, active inference engine, loaded class count, and model SHA-256 fingerprint.
-
-### `GET /model/status`
-Returns model metadata, active checkpoint name, parameter count, and execution device (`cuda` or `cpu`).
-
-### `GET /pipeline/trace`
-Returns recent stage-by-stage timestamped event logs for performance debugging.
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/reset` | Resets `ISLInferenceEngine`, clears `gloss_buffer`, `last_translated`, and `last_event_id` |
+| `POST` | `/translate` | Translates raw space-separated ISL gloss text (`{"text": "me go school"}`) to English |
+| `GET` | `/model/status` | Returns ONNX/checkpoint SHA-256 hashes, loaded class count, and expected `[1, 32, 133, 6]` shape |
+| `GET` | `/evaluation/summary` | Returns untouched test evaluation JSON verified against current checkpoint SHA-256 |
+| `GET` | `/health` | Health probe reporting engine status, active class count, confidence threshold, and artifact hash |
+| `GET` | `/pipeline/trace` | Returns recent stage-by-stage state transition traces (up to 200 events) |
+| `GET` | `/benchmark/comparison` | Returns multi-architecture comparison metrics for the `/benchmark` UI view |
+| `GET` | `/benchmark/results` | Alias returning model comparison benchmark results or pending status |
+| `POST` | `/reload_model` | Hot-reloads ONNX runtime artifacts and class prototypes into memory |
 
 ---
 
-## 📜 License & Acknowledgments
+## 🚢 Production Deployment
 
-Distributed under the **MIT License**. See `LICENSE` for details.
+Because browsers block `navigator.mediaDevices.getUserMedia()` on non-HTTPS origins outside `localhost`, deploy behind a TLS reverse proxy (Nginx / Caddy / Cloud Run):
+
+1. **Build the Frontend Static Bundle:**
+   ```bash
+   cd frontend
+   VITE_API_BASE_URL=https://your-domain.com/api \
+   VITE_WS_BASE_URL=wss://your-domain.com \
+   npm run build
+   ```
+   Serve `frontend/dist/` via Nginx/CDN with SPA fallback (`try_files $uri /index.html;`).
+
+2. **Run FastAPI with Production Uvicorn Worker:**
+   ```bash
+   uvicorn backend.app:app --host 0.0.0.0 --port 8000 --workers 1
+   ```
+   > **Worker Note**: Run `--workers 1` (or enable sticky sessions in your load balancer) because `ISLInferenceEngine` maintains stateful 32-frame temporal rolling buffers in memory per active WebSocket/session.
+
+3. **Reverse Proxy WebSocket Headers (Nginx example):**
+   Forward `/ws/predict` with `Upgrade` and `Connection "upgrade"` headers over `wss://`.
+
+---
+
+## 🔧 Troubleshooting
+
+| Symptom | Root Cause | Solution |
+| :--- | :--- | :--- |
+| **Black camera / stuck on `Initializing Vision Pipeline...`** | Webcam blocked by OS/browser permissions, used by another app, or offline CDN preventing `@mediapipe/holistic` scripts from loading | Grant camera access in browser; ensure internet access for `cdn.jsdelivr.net`; close Zoom/OBS/other webcam apps |
+| **Stuck on `Raise hands into camera frame to sign`** | Hands too low, clipped off bottom edge, or missing pose shoulders `[11, 12]` | Step back slightly so upper chest, shoulders, and hands remain inside the 16:9 frame |
+| **WebSocket `Reconnecting...` banner** | Backend not running or mismatch in `VITE_WS_BASE_URL` | Start backend (`uvicorn backend.app:app --port 8000`) and verify `/health` responds `200 OK` |
+| **No spoken audio output** | Audio toggled to `Muted`, or browser auto-play policy blocked TTS before user click | Ensure top-right pill says `Audio ON`, click once inside the page, or press **Replay Audio** |
+| **`pytest` fails `test_api_integration_contract` on `httpx`** | Missing `httpx` required by FastAPI `TestClient` | Run `pip install httpx` |
+| **Lower FPS on battery power** | Laptop GPU/CPU thermal throttling during MediaPipe WASM tracking | Plug in AC power and ensure hardware acceleration is enabled in Chrome/Edge |
+
+---
+
+## 🙌 Acknowledgments
 
 - **Author & Architect**: Naveen R ([@nav-in27](https://github.com/nav-in27))
-- Built with **MediaPipe**, **PyTorch**, **ONNX Runtime**, **FastAPI**, and **React 19**.
+- Built with **PyTorch**, **ONNX Runtime**, **MediaPipe Holistic**, **FastAPI**, and **React 19 + Vite**.

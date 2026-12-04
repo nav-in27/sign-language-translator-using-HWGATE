@@ -1,0 +1,21 @@
+{
+  "category": "Incomplete Landmarks",
+  "description": "Pose partially detected without hands or facial orientation",
+  "evaluation": {
+    "valid": false,
+    "status": "MISSING_HANDS",
+    "issues": [
+      "Pose shoulders not confidently detected",
+      "Missing hands: Neither left nor right hand detected"
+    ],
+    "has_pose": false,
+    "shoulder_dist": 0.0,
+    "has_left_hand": false,
+    "lh_visible_joints": 0,
+    "lh_span": 0.0,
+    "has_right_hand": false,
+    "rh_visible_joints": 0,
+    "rh_span": 0.0,
+    "hands_in_signing_zone": false
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "category": "Correctly Captured Sign",
+  "source_file": "C:\\Users\\navee\\.gemini\\antigravity-ide\\scratch\\isl-translator\\data\\additional_landmarks\\afternoon\\MVI_4655.npz",
+  "total_frames": 32,
+  "sample_evaluations": [
+    {
+      "valid": false,
+      "status": "CORRUPTED_TRACKING",
+      "issues": [
+        "Left Hand collapsed to single point: span=0.0000",
+        "Right Hand collapsed to single point: span=0.0000"
+      ],
+      "has_pose": true,
+      "shoulder_dist": 0.3146,
+      "has_left_hand": true,
+      "lh_visible_joints": 21,
+      "lh_span": 0.0,
+      "has_right_hand": true,
+      "rh_visible_joints": 21,
+      "rh_span": 0.0,
+      "hands_in_signing_zone": true
+    },
+    {
+      "valid": false,
+      "status": "CORRUPTED_TRACKING",
+      "issues": [
+        "Left Hand collapsed to single point: span=0.0000",
+        "Right Hand collapsed to single point: span=0.0000"
+      ],
+      "has_pose": true,
+      "shoulder_dist": 0.318,
+      "has_left_hand": true,
+      "lh_visible_joints": 21,
+      "lh_span": 0.0,
+      "has_right_hand": true,
+      "rh_visible_joints": 21,
+      "rh_span": 0.0,
+      "hands_in_signing_zone": true
+    },
+    {
+      "valid": false,
+      "status": "CORRUPTED_TRACKING",
+      "issues": [
+        "Left Hand collapsed to single point: span=0.0000",
+        "Right Hand collapsed to single point: span=0.0000"
+      ],
+      "has_pose": true,
+      "shoulder_dist": 0.3097,
+      "has_left_hand": true,
+      "lh_visible_joints": 21,
+      "lh_span": 0.0,
+      "has_right_hand": true,
+      "rh_visible_joints": 21,
+      "rh_span": 0.0,
+      "hands_in_signing_zone": true
+    },
+    {
+      "valid": false,
+      "status": "CORRUPTED_TRACKING",
+      "issues": [
+        "Left Hand collapsed to single point: span=0.0000",
+        "Right Hand collapsed to single point: span=0.0000"
+      ],
+      "has_pose": true,
+      "shoulder_dist": 0.3201,
+      "has_left_hand": true,
+      "lh_visible_joints": 21,
+      "lh_span": 0.0,
+      "has_right_hand": true,
+      "rh_visible_joints": 21,
+      "rh_span": 0.0,
+      "hands_in_signing_zone": true
+    },
+    {
+      "valid": false,
+      "status": "CORRUPTED_TRACKING",
+      "issues": [
+        "Left Hand collapsed to single point: span=0.0000",
+        "Right Hand collapsed to single point: span=0.0000"
+      ],
+      "has_pose": true,
+      "shoulder_dist": 0.3213,
+      "has_left_hand": true,
+      "lh_visible_joints": 21,
+      "lh_span": 0.0,
+      "has_right_hand": true,
+      "rh_visible_joints": 21,
+      "rh_span": 0.0,
+      "hands_in_signing_zone": true
+    },
+    {
+      "valid": false,
+      "status": "CORRUPTED_TRACKING",
+      "issues": [
+        "Left Hand collapsed to single point: span=0.0000",
+        "Right Hand collapsed to single point: span=0.0000"
+      ],
+      "has_pose": true,
+      "shoulder_dist": 0.3202,
+      "has_left_hand": true,
+      "lh_visible_joints": 21,
+      "lh_span": 0.0,
+      "has_right_hand": true,
+      "rh_visible_joints": 21,
+      "rh_span": 0.0,
+      "hands_in_signing_zone": true
+    },
+    {
+      "valid": false,
+      "status": "CORRUPTED_TRACKING",
+      "issues": [
+        "Left Hand collapsed to single point: span=0.0000",
+        "Right Hand collapsed to single point: span=0.0000"
+      ],
+      "has_pose": true,
+      "shoulder_dist": 0.3217,
+      "has_left_hand": true,
+      "lh_visible_joints": 21,
+      "lh_span": 0.0,
+      "has_right_hand": true,
+      "rh_visible_joints": 21,
+      "rh_span": 0.0,
+      "hands_in_signing_zone": true
+    },
+    {
+      "valid": false,
+      "status": "CORRUPTED_TRACKING",
+      "issues": [
+        "Left Hand collapsed to single point: span=0.0000",
+        "Right Hand collapsed to single point: span=0.0000"
+      ],
+      "has_pose": true,
+      "shoulder_dist": 0.3228,
+      "has_left_hand": true,
+      "lh_visible_joints": 21,
+      "lh_span": 0.0,
+      "has_right_hand": true,
+      "rh_visible_joints": 21,
+      "rh_span": 0.0,
+      "hands_in_signing_zone": true
+    },
+    {
+      "valid": false,
+      "status": "CORRUPTED_TRACKING",
+      "issues": [
+        "Left Hand collapsed to single point: span=0.0000"
+      ],
+      "has_pose": true,
+      "shoulder_dist": 0.317,
+      "has_left_hand": true,
+      "lh_visible_joints": 21,
+      "lh_span": 0.0,
+      "has_right_hand": true,
+      "rh_visible_joints": 21,
+      "rh_span": 0.0663,
+      "hands_in_signing_zone": true
+    },
+    {
+      "valid": false,
+      "status": "CORRUPTED_TRACKING",
+      "issues": [
+        "Left Hand collapsed to single point: span=0.0000",
+        "Right Hand collapsed to single point: span=0.0000"
+      ],
+      "has_pose": true,
+      "shoulder_dist": 0.3236,
+      "has_left_hand": true,
+      "lh_visible_joints": 21,
+      "lh_span": 0.0,
+      "has_right_hand": true,
+      "rh_visible_joints": 21,
+      "rh_span": 0.0,
+      "hands_in_signing_zone": true
+    }
+  ]
+}

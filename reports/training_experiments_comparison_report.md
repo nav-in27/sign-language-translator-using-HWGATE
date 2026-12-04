@@ -6,11 +6,11 @@
 
 | Experiment ID | Architecture & Enhancements | Val Accuracy | Val Macro F1 | GPU Latency | FPS | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **EXP_A** | Baseline (Standard CrossEntropy, Basic Jitter) | 88.85% | 91.66% | 5.36 ms | 186.7 | **SELECTED SOTA** |
-| **EXP_B** | Class-Balanced Training (Weighted Focal Loss, Smoothing 0.03) | 85.74% | 89.92% | 4.49 ms | 222.7 | Evaluated |
-| **EXP_C** | Physics-Consistent Kinematic Augmentation (Continuous Pos+Vel+Acc) | 76.23% | 82.65% | 3.76 ms | 265.7 | Evaluated |
-| **EXP_D** | Warmup Cosine Scheduler + Regularization (Weight Decay 3e-4) | 80.99% | 86.62% | 3.46 ms | 288.8 | Evaluated |
-| **EXP_E** | Proposed Production SOTA (Best Combined Formulation) | 84.28% | 88.64% | 6.75 ms | 148.0 | Evaluated |
+| **EXP_A** | Baseline (Standard CrossEntropy, Basic Jitter) | 88.85% | 91.66% | 3.56 ms | 280.5 | **SELECTED SOTA** |
+| **EXP_B** | Class-Balanced Training (Weighted Focal Loss, Smoothing 0.03) | 85.74% | 89.92% | 3.49 ms | 286.5 | Evaluated |
+| **EXP_C** | Physics-Consistent Kinematic Augmentation (Continuous Pos+Vel+Acc) | 76.23% | 82.65% | 3.35 ms | 298.7 | Evaluated |
+| **EXP_D** | Warmup Cosine Scheduler + Regularization (Weight Decay 3e-4) | 80.99% | 86.62% | 4.25 ms | 235.3 | Evaluated |
+| **EXP_E** | Proposed Production SOTA (Best Combined Formulation) | 84.28% | 88.64% | 3.55 ms | 281.4 | Evaluated |
 
 ## Winning Model Untouched Test Evaluation
 
@@ -20,4 +20,4 @@
 - **Test Weighted F1:** **77.76%**
 - **Test Macro Precision:** **86.81%**
 - **Test Macro Recall:** **87.23%**
-- **Inference Speed:** **5.36 ms / sequence** (186.7 FPS)
+- **Inference Speed:** **3.56 ms / sequence** (280.5 FPS)

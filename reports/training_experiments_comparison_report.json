@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-30 21:24:02",
+  "generated_at": "2026-11-02 15:24:19",
   "hardware": "NVIDIA GeForce RTX 3050 Laptop GPU",
   "dataset": "Canonical 50-Class ISL Zero-Leakage Dataset",
   "num_classes": 50,
@@ -21,15 +21,15 @@
         "aug_mode": "basic",
         "scheduler_type": "cosine"
       },
-      "elapsed_sec": 113.99,
+      "elapsed_sec": 116.48,
       "best_epoch": 29,
       "val_accuracy": 0.8885,
       "val_macro_f1": 0.9166,
       "val_weighted_f1": 0.8827,
       "val_macro_precision": 0.931,
       "val_macro_recall": 0.9153,
-      "latency_ms": 5.357,
-      "fps": 186.7,
+      "latency_ms": 3.565,
+      "fps": 280.5,
       "vram_mb": 204.65,
       "checkpoint_path": "c:\\Users\\navee\\.gemini\\antigravity-ide\\scratch\\isl-translator\\checkpoints\\exp_50class_exp_a_best.pth",
       "history": [
@@ -3224,15 +3224,15 @@
         "aug_mode": "basic",
         "scheduler_type": "cosine"
       },
-      "elapsed_sec": 114.92,
+      "elapsed_sec": 118.16,
       "best_epoch": 30,
       "val_accuracy": 0.8574,
       "val_macro_f1": 0.8992,
       "val_weighted_f1": 0.8566,
       "val_macro_precision": 0.9012,
       "val_macro_recall": 0.9023,
-      "latency_ms": 4.49,
-      "fps": 222.7,
+      "latency_ms": 3.49,
+      "fps": 286.5,
       "vram_mb": 208.37,
       "checkpoint_path": "c:\\Users\\navee\\.gemini\\antigravity-ide\\scratch\\isl-translator\\checkpoints\\exp_50class_exp_b_best.pth",
       "history": [
@@ -6427,15 +6427,15 @@
         "aug_mode": "physics_consistent",
         "scheduler_type": "cosine"
       },
-      "elapsed_sec": 122.27,
+      "elapsed_sec": 126.7,
       "best_epoch": 30,
       "val_accuracy": 0.7623,
       "val_macro_f1": 0.8265,
       "val_weighted_f1": 0.7538,
       "val_macro_precision": 0.8419,
       "val_macro_recall": 0.8343,
-      "latency_ms": 3.764,
-      "fps": 265.7,
+      "latency_ms": 3.347,
+      "fps": 298.7,
       "vram_mb": 212.09,
       "checkpoint_path": "c:\\Users\\navee\\.gemini\\antigravity-ide\\scratch\\isl-translator\\checkpoints\\exp_50class_exp_c_best.pth",
       "history": [
@@ -9630,15 +9630,15 @@
         "aug_mode": "physics_consistent",
         "scheduler_type": "warmup_cosine"
       },
-      "elapsed_sec": 126.88,
+      "elapsed_sec": 151.67,
       "best_epoch": 24,
       "val_accuracy": 0.8099,
       "val_macro_f1": 0.8662,
       "val_weighted_f1": 0.8033,
       "val_macro_precision": 0.8766,
       "val_macro_recall": 0.8774,
-      "latency_ms": 3.463,
-      "fps": 288.8,
+      "latency_ms": 4.249,
+      "fps": 235.3,
       "vram_mb": 212.09,
       "checkpoint_path": "c:\\Users\\navee\\.gemini\\antigravity-ide\\scratch\\isl-translator\\checkpoints\\exp_50class_exp_d_best.pth",
       "history": [
@@ -12833,15 +12833,15 @@
         "aug_mode": "physics_consistent",
         "scheduler_type": "warmup_cosine"
       },
-      "elapsed_sec": 148.32,
+      "elapsed_sec": 162.53,
       "best_epoch": 35,
       "val_accuracy": 0.8428,
       "val_macro_f1": 0.8864,
       "val_weighted_f1": 0.8401,
       "val_macro_precision": 0.8935,
       "val_macro_recall": 0.895,
-      "latency_ms": 6.755,
-      "fps": 148.0,
+      "latency_ms": 3.554,
+      "fps": 281.4,
       "vram_mb": 212.09,
       "checkpoint_path": "c:\\Users\\navee\\.gemini\\antigravity-ide\\scratch\\isl-translator\\checkpoints\\exp_50class_exp_e_best.pth",
       "history": [
@@ -16074,7 +16074,7 @@
     "weighted_f1": 0.7776,
     "macro_precision": 0.8681,
     "macro_recall": 0.8723,
-    "latency_ms": 5.357,
-    "fps": 186.7
+    "latency_ms": 3.565,
+    "fps": 280.5
   }
 }

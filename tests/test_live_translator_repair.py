@@ -145,8 +145,10 @@ def test_05_uncertain_inputs_do_not_fabricate_words():
     saw_uncertain = False
     try:
         for f in range(40):
-            # Active continuous hand movement inside signing zone
+            # Active continuous hand movement inside signing zone with realistic torso geometry
             kps = [[0.5 + 0.1 * np.sin(f * 0.5 + j), 0.4 + 0.1 * np.cos(f * 0.5 + j)] for j in range(133)]
+            kps[11] = [0.35, 0.45]
+            kps[12] = [0.65, 0.45]
             res = isl_model.predict(kps, valid_confs, seq_id=f + 1)
             if res.state == RecognitionState.UNCERTAIN:
                 saw_uncertain = True

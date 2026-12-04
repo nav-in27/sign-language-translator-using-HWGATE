@@ -45,11 +45,16 @@ class TestUnknownSignRejection(unittest.TestCase):
     def setUp(self):
         # Reset engine state between tests
         isl_model.reset()
-        from app import session_state
+        try:
+            from backend.app import session_state
+        except ImportError:
+            from app import session_state
         session_state["gloss_buffer"] = []
         session_state["last_gloss"] = ""
         session_state["last_translated"] = ""
         session_state["last_sign_time"] = 0.0
+        session_state["last_event_id"] = None
+        self.client.post("/reset")
 
     def test_01_missing_hand_quality_rejects_unknown(self):
         """1. When hand keypoints have zero/low confidence, reject as UNKNOWN_SIGN."""

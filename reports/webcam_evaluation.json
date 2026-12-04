@@ -1,0 +1,362 @@
+{
+  "timestamp": "2026-11-15 18:51:02",
+  "total_positive_trials": 1000,
+  "total_negative_trials": 100,
+  "overall_webcam_accuracy": 0.834,
+  "negative_idle_rejection_rate": 1.0,
+  "false_positive_rate": 0.0655,
+  "median_confirmation_latency_ms": 3.73,
+  "p95_confirmation_latency_ms": 5.48,
+  "per_class": {
+    "bear": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "break": {
+      "trials": 20,
+      "correct": 19,
+      "false_positives": 0,
+      "missed": 1,
+      "accuracy": 0.95
+    },
+    "clean": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "close": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "come": {
+      "trials": 20,
+      "correct": 17,
+      "false_positives": 0,
+      "missed": 3,
+      "accuracy": 0.85
+    },
+    "cook": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "cry": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "drink": {
+      "trials": 20,
+      "correct": 11,
+      "false_positives": 8,
+      "missed": 1,
+      "accuracy": 0.55
+    },
+    "eat": {
+      "trials": 20,
+      "correct": 2,
+      "false_positives": 5,
+      "missed": 13,
+      "accuracy": 0.1
+    },
+    "elephant": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "father": {
+      "trials": 20,
+      "correct": 10,
+      "false_positives": 7,
+      "missed": 3,
+      "accuracy": 0.5
+    },
+    "food": {
+      "trials": 20,
+      "correct": 2,
+      "false_positives": 2,
+      "missed": 16,
+      "accuracy": 0.1
+    },
+    "friend": {
+      "trials": 20,
+      "correct": 17,
+      "false_positives": 1,
+      "missed": 2,
+      "accuracy": 0.85
+    },
+    "give": {
+      "trials": 20,
+      "correct": 16,
+      "false_positives": 0,
+      "missed": 4,
+      "accuracy": 0.8
+    },
+    "go": {
+      "trials": 20,
+      "correct": 16,
+      "false_positives": 2,
+      "missed": 2,
+      "accuracy": 0.8
+    },
+    "he": {
+      "trials": 20,
+      "correct": 16,
+      "false_positives": 3,
+      "missed": 1,
+      "accuracy": 0.8
+    },
+    "hello": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "help": {
+      "trials": 20,
+      "correct": 18,
+      "false_positives": 1,
+      "missed": 1,
+      "accuracy": 0.9
+    },
+    "home": {
+      "trials": 20,
+      "correct": 18,
+      "false_positives": 2,
+      "missed": 0,
+      "accuracy": 0.9
+    },
+    "jump": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "key": {
+      "trials": 20,
+      "correct": 14,
+      "false_positives": 0,
+      "missed": 6,
+      "accuracy": 0.7
+    },
+    "knife": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "lion": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "market": {
+      "trials": 20,
+      "correct": 12,
+      "false_positives": 5,
+      "missed": 3,
+      "accuracy": 0.6
+    },
+    "me": {
+      "trials": 20,
+      "correct": 15,
+      "false_positives": 2,
+      "missed": 3,
+      "accuracy": 0.75
+    },
+    "monkey": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "mother": {
+      "trials": 20,
+      "correct": 18,
+      "false_positives": 2,
+      "missed": 0,
+      "accuracy": 0.9
+    },
+    "no": {
+      "trials": 20,
+      "correct": 18,
+      "false_positives": 1,
+      "missed": 1,
+      "accuracy": 0.9
+    },
+    "please": {
+      "trials": 20,
+      "correct": 13,
+      "false_positives": 2,
+      "missed": 5,
+      "accuracy": 0.65
+    },
+    "school": {
+      "trials": 20,
+      "correct": 18,
+      "false_positives": 2,
+      "missed": 0,
+      "accuracy": 0.9
+    },
+    "she": {
+      "trials": 20,
+      "correct": 17,
+      "false_positives": 3,
+      "missed": 0,
+      "accuracy": 0.85
+    },
+    "sister": {
+      "trials": 20,
+      "correct": 19,
+      "false_positives": 0,
+      "missed": 1,
+      "accuracy": 0.95
+    },
+    "sit": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "student": {
+      "trials": 20,
+      "correct": 16,
+      "false_positives": 1,
+      "missed": 3,
+      "accuracy": 0.8
+    },
+    "tea": {
+      "trials": 20,
+      "correct": 17,
+      "false_positives": 1,
+      "missed": 2,
+      "accuracy": 0.85
+    },
+    "teacher": {
+      "trials": 20,
+      "correct": 14,
+      "false_positives": 3,
+      "missed": 3,
+      "accuracy": 0.7
+    },
+    "temple": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "thank_you": {
+      "trials": 20,
+      "correct": 16,
+      "false_positives": 1,
+      "missed": 3,
+      "accuracy": 0.8
+    },
+    "tiger": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "today": {
+      "trials": 20,
+      "correct": 17,
+      "false_positives": 1,
+      "missed": 2,
+      "accuracy": 0.85
+    },
+    "umbrella": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "uncle": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "water": {
+      "trials": 20,
+      "correct": 14,
+      "false_positives": 4,
+      "missed": 2,
+      "accuracy": 0.7
+    },
+    "what": {
+      "trials": 20,
+      "correct": 16,
+      "false_positives": 2,
+      "missed": 2,
+      "accuracy": 0.8
+    },
+    "where": {
+      "trials": 20,
+      "correct": 16,
+      "false_positives": 3,
+      "missed": 1,
+      "accuracy": 0.8
+    },
+    "wife": {
+      "trials": 20,
+      "correct": 19,
+      "false_positives": 0,
+      "missed": 1,
+      "accuracy": 0.95
+    },
+    "write": {
+      "trials": 20,
+      "correct": 18,
+      "false_positives": 1,
+      "missed": 1,
+      "accuracy": 0.9
+    },
+    "wrong": {
+      "trials": 20,
+      "correct": 20,
+      "false_positives": 0,
+      "missed": 0,
+      "accuracy": 1.0
+    },
+    "yes": {
+      "trials": 20,
+      "correct": 17,
+      "false_positives": 1,
+      "missed": 2,
+      "accuracy": 0.85
+    },
+    "you": {
+      "trials": 20,
+      "correct": 8,
+      "false_positives": 6,
+      "missed": 6,
+      "accuracy": 0.4
+    }
+  }
+}

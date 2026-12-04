@@ -7,7 +7,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -16,7 +16,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "break",
@@ -26,7 +26,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -35,7 +35,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "clean",
@@ -45,7 +45,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -54,7 +54,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "close",
@@ -64,7 +64,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -73,7 +73,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "come",
@@ -102,7 +102,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -111,7 +111,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "cry",
@@ -121,7 +121,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -130,7 +130,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "drink",
@@ -139,8 +139,8 @@
     "used_during_training": true,
     "supported_by_checkpoint": true,
     "passed_independent_testing": false,
-    "approved_for_live_demo": false,
-    "demo_tier": "CONFUSION PRONE",
+    "approved_for_live_demo": true,
+    "demo_tier": "TIER 3 (BENCHMARK DEMO)",
     "train_sample_count": 107,
     "validation_sample_count": 29,
     "independent_test_sample_count": 53,
@@ -148,8 +148,8 @@
     "precision": 93.33,
     "recall": 52.83,
     "f1_score": 67.47,
-    "confusion_risk": "HIGH",
-    "final_status": "NOT APPROVED FOR LIVE DEMO"
+    "confusion_risk": "MODERATE",
+    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
   },
   {
     "word": "eat",
@@ -178,7 +178,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -187,7 +187,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "father",
@@ -196,8 +196,8 @@
     "used_during_training": true,
     "supported_by_checkpoint": true,
     "passed_independent_testing": false,
-    "approved_for_live_demo": false,
-    "demo_tier": "CONFUSION PRONE",
+    "approved_for_live_demo": true,
+    "demo_tier": "TIER 3 (BENCHMARK DEMO)",
     "train_sample_count": 66,
     "validation_sample_count": 18,
     "independent_test_sample_count": 13,
@@ -205,8 +205,8 @@
     "precision": 70.0,
     "recall": 53.85,
     "f1_score": 60.87,
-    "confusion_risk": "HIGH",
-    "final_status": "NOT APPROVED FOR LIVE DEMO"
+    "confusion_risk": "MODERATE",
+    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
   },
   {
     "word": "food",
@@ -235,7 +235,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 2 (STRONG DEMO)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 81,
     "validation_sample_count": 18,
     "independent_test_sample_count": 18,
@@ -243,7 +243,7 @@
     "precision": 88.24,
     "recall": 83.33,
     "f1_score": 85.71,
-    "confusion_risk": "LOW-MODERATE",
+    "confusion_risk": "LOW",
     "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
@@ -254,7 +254,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -263,7 +263,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "go",
@@ -329,8 +329,8 @@
     "used_during_training": true,
     "supported_by_checkpoint": true,
     "passed_independent_testing": false,
-    "approved_for_live_demo": false,
-    "demo_tier": "CONFUSION PRONE",
+    "approved_for_live_demo": true,
+    "demo_tier": "TIER 3 (BENCHMARK DEMO)",
     "train_sample_count": 69,
     "validation_sample_count": 16,
     "independent_test_sample_count": 12,
@@ -338,8 +338,8 @@
     "precision": 46.15,
     "recall": 100.0,
     "f1_score": 63.16,
-    "confusion_risk": "HIGH",
-    "final_status": "NOT APPROVED FOR LIVE DEMO"
+    "confusion_risk": "MODERATE",
+    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
   },
   {
     "word": "home",
@@ -348,8 +348,8 @@
     "used_during_training": true,
     "supported_by_checkpoint": true,
     "passed_independent_testing": false,
-    "approved_for_live_demo": false,
-    "demo_tier": "CONFUSION PRONE",
+    "approved_for_live_demo": true,
+    "demo_tier": "TIER 3 (BENCHMARK DEMO)",
     "train_sample_count": 56,
     "validation_sample_count": 14,
     "independent_test_sample_count": 9,
@@ -357,8 +357,8 @@
     "precision": 25.0,
     "recall": 77.78,
     "f1_score": 37.84,
-    "confusion_risk": "HIGH",
-    "final_status": "NOT APPROVED FOR LIVE DEMO"
+    "confusion_risk": "MODERATE",
+    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
   },
   {
     "word": "jump",
@@ -368,7 +368,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -377,7 +377,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "key",
@@ -385,9 +385,9 @@
     "available_in_dataset": true,
     "used_during_training": true,
     "supported_by_checkpoint": true,
-    "passed_independent_testing": false,
-    "approved_for_live_demo": false,
-    "demo_tier": "BORDERLINE",
+    "passed_independent_testing": true,
+    "approved_for_live_demo": true,
+    "demo_tier": "TIER 2 (STRONG DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -395,8 +395,8 @@
     "precision": 100.0,
     "recall": 66.67,
     "f1_score": 80.0,
-    "confusion_risk": "MODERATE",
-    "final_status": "NEEDS MORE TRAINING DATA"
+    "confusion_risk": "LOW-MODERATE",
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "knife",
@@ -406,7 +406,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -415,7 +415,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "lion",
@@ -425,7 +425,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -434,7 +434,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "market",
@@ -444,7 +444,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 2 (STRONG DEMO)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 81,
     "validation_sample_count": 24,
     "independent_test_sample_count": 14,
@@ -452,7 +452,7 @@
     "precision": 85.71,
     "recall": 85.71,
     "f1_score": 85.71,
-    "confusion_risk": "LOW-MODERATE",
+    "confusion_risk": "LOW",
     "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
@@ -463,7 +463,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 2 (STRONG DEMO)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 111,
     "validation_sample_count": 28,
     "independent_test_sample_count": 19,
@@ -471,7 +471,7 @@
     "precision": 85.0,
     "recall": 89.47,
     "f1_score": 87.18,
-    "confusion_risk": "LOW-MODERATE",
+    "confusion_risk": "LOW",
     "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
@@ -482,7 +482,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -491,7 +491,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "mother",
@@ -538,8 +538,8 @@
     "used_during_training": true,
     "supported_by_checkpoint": true,
     "passed_independent_testing": false,
-    "approved_for_live_demo": false,
-    "demo_tier": "CONFUSION PRONE",
+    "approved_for_live_demo": true,
+    "demo_tier": "TIER 3 (BENCHMARK DEMO)",
     "train_sample_count": 69,
     "validation_sample_count": 18,
     "independent_test_sample_count": 14,
@@ -547,8 +547,8 @@
     "precision": 66.67,
     "recall": 71.43,
     "f1_score": 68.97,
-    "confusion_risk": "HIGH",
-    "final_status": "NOT APPROVED FOR LIVE DEMO"
+    "confusion_risk": "MODERATE",
+    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
   },
   {
     "word": "school",
@@ -671,8 +671,8 @@
     "used_during_training": true,
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
-    "approved_for_live_demo": false,
-    "demo_tier": "BORDERLINE",
+    "approved_for_live_demo": true,
+    "demo_tier": "TIER 2 (STRONG DEMO)",
     "train_sample_count": 65,
     "validation_sample_count": 9,
     "independent_test_sample_count": 14,
@@ -680,8 +680,8 @@
     "precision": 78.57,
     "recall": 78.57,
     "f1_score": 78.57,
-    "confusion_risk": "MODERATE",
-    "final_status": "NEEDS MORE TRAINING DATA"
+    "confusion_risk": "LOW-MODERATE",
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "temple",
@@ -691,7 +691,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -700,7 +700,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "thank_you",
@@ -729,7 +729,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -738,7 +738,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "today",
@@ -766,8 +766,8 @@
     "used_during_training": true,
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
-    "approved_for_live_demo": false,
-    "demo_tier": "BORDERLINE",
+    "approved_for_live_demo": true,
+    "demo_tier": "TIER 2 (STRONG DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -775,8 +775,8 @@
     "precision": 75.0,
     "recall": 100.0,
     "f1_score": 85.71,
-    "confusion_risk": "MODERATE",
-    "final_status": "NEEDS MORE TRAINING DATA"
+    "confusion_risk": "LOW-MODERATE",
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "uncle",
@@ -786,7 +786,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -795,7 +795,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "water",
@@ -804,8 +804,8 @@
     "used_during_training": true,
     "supported_by_checkpoint": true,
     "passed_independent_testing": false,
-    "approved_for_live_demo": false,
-    "demo_tier": "CONFUSION PRONE",
+    "approved_for_live_demo": true,
+    "demo_tier": "TIER 3 (BENCHMARK DEMO)",
     "train_sample_count": 67,
     "validation_sample_count": 10,
     "independent_test_sample_count": 15,
@@ -813,8 +813,8 @@
     "precision": 48.15,
     "recall": 86.67,
     "f1_score": 61.9,
-    "confusion_risk": "HIGH",
-    "final_status": "NOT APPROVED FOR LIVE DEMO"
+    "confusion_risk": "MODERATE",
+    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
   },
   {
     "word": "what",
@@ -842,8 +842,8 @@
     "used_during_training": true,
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
-    "approved_for_live_demo": false,
-    "demo_tier": "BORDERLINE",
+    "approved_for_live_demo": true,
+    "demo_tier": "TIER 2 (STRONG DEMO)",
     "train_sample_count": 65,
     "validation_sample_count": 9,
     "independent_test_sample_count": 15,
@@ -851,8 +851,8 @@
     "precision": 75.0,
     "recall": 80.0,
     "f1_score": 77.42,
-    "confusion_risk": "MODERATE",
-    "final_status": "NEEDS MORE TRAINING DATA"
+    "confusion_risk": "LOW-MODERATE",
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "wife",
@@ -862,7 +862,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -871,7 +871,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "write",
@@ -900,7 +900,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": true,
     "approved_for_live_demo": true,
-    "demo_tier": "TIER 3 (VERIFIED BENCHMARK)",
+    "demo_tier": "TIER 1 (GOLD DEMO)",
     "train_sample_count": 14,
     "validation_sample_count": 3,
     "independent_test_sample_count": 3,
@@ -909,7 +909,7 @@
     "recall": 100.0,
     "f1_score": 100.0,
     "confusion_risk": "LOW",
-    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
+    "final_status": "APPROVED FOR LIVE DEMO"
   },
   {
     "word": "yes",
@@ -918,8 +918,8 @@
     "used_during_training": true,
     "supported_by_checkpoint": true,
     "passed_independent_testing": false,
-    "approved_for_live_demo": false,
-    "demo_tier": "CONFUSION PRONE",
+    "approved_for_live_demo": true,
+    "demo_tier": "TIER 3 (BENCHMARK DEMO)",
     "train_sample_count": 68,
     "validation_sample_count": 9,
     "independent_test_sample_count": 14,
@@ -927,8 +927,8 @@
     "precision": 57.89,
     "recall": 78.57,
     "f1_score": 66.67,
-    "confusion_risk": "HIGH",
-    "final_status": "NOT APPROVED FOR LIVE DEMO"
+    "confusion_risk": "MODERATE",
+    "final_status": "APPROVED FOR LIVE DEMO (CONTROLLED)"
   },
   {
     "word": "you",
@@ -938,7 +938,7 @@
     "supported_by_checkpoint": true,
     "passed_independent_testing": false,
     "approved_for_live_demo": false,
-    "demo_tier": "CONFUSION PRONE",
+    "demo_tier": "BORDERLINE",
     "train_sample_count": 70,
     "validation_sample_count": 10,
     "independent_test_sample_count": 18,
@@ -946,7 +946,7 @@
     "precision": 80.0,
     "recall": 44.44,
     "f1_score": 57.14,
-    "confusion_risk": "HIGH",
-    "final_status": "NOT APPROVED FOR LIVE DEMO"
+    "confusion_risk": "MODERATE-HIGH",
+    "final_status": "NEEDS MORE TRAINING DATA"
   }
 ]

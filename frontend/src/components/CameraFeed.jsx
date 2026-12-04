@@ -99,25 +99,86 @@ const CameraFeed = ({ onFrameCaptured, onModelStatus, onFrameTelemetry }) => {
           if (onModelStatus) onModelStatus("MediaPipe Active");
           
           if (!canvasRef.current) return;
-          const canvasCtx = canvasRef.current.getContext('2d');
+          const canvas = canvasRef.current;
+          if (results.image && (canvas.width !== results.image.width || canvas.height !== results.image.height)) {
+            canvas.width = results.image.width;
+            canvas.height = results.image.height;
+          }
+          const canvasCtx = canvas.getContext('2d');
           canvasCtx.save();
-          canvasCtx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+          canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
           
-          // Draw the video frame
-          canvasCtx.drawImage(results.image, 0, 0, canvasRef.current.width, canvasRef.current.height);
+          // Draw high-resolution video frame
+          canvasCtx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
           
-          // Draw Skeleton overlays with high-contrast vibrant colors
+          // Apple/Tesla Minimalist Spatial Vector Overlays
+          // 1. Upper Body Pose: Clean ice-silver vector lines (Shoulders & Arms ONLY - face kept 100% clean, no facial dots)
           if (results.poseLandmarks) {
-            window.drawConnectors(canvasCtx, results.poseLandmarks, window.POSE_CONNECTIONS, {color: '#ccff00', lineWidth: 4});
-            window.drawLandmarks(canvasCtx, results.poseLandmarks, {color: '#ff0055', lineWidth: 3, radius: 4});
+            const pl = results.poseLandmarks;
+            const w = canvas.width;
+            const h = canvas.height;
+            
+            // Upper body joint pairs: shoulders and arms
+            const upperBodyPairs = [
+              [11, 12], // shoulder line
+              [11, 13], // left shoulder to elbow
+              [13, 15], // left elbow to wrist
+              [12, 14], // right shoulder to elbow
+              [14, 16], // right elbow to wrist
+            ];
+            
+            canvasCtx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            canvasCtx.lineWidth = 2.5;
+            canvasCtx.lineCap = 'round';
+            canvasCtx.lineJoin = 'round';
+
+            for (const [i, j] of upperBodyPairs) {
+              const p1 = pl[i];
+              const p2 = pl[j];
+              if (p1 && p2 && (p1.visibility === undefined || p1.visibility > 0.4) && (p2.visibility === undefined || p2.visibility > 0.4)) {
+                canvasCtx.beginPath();
+                canvasCtx.moveTo(p1.x * w, p1.y * h);
+                canvasCtx.lineTo(p2.x * w, p2.y * h);
+                canvasCtx.stroke();
+              }
+            }
+
+            // Draw upper body joint dots (11..16 only, ZERO facial dots or eye marks)
+            canvasCtx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            for (const idx of [11, 12, 13, 14, 15, 16]) {
+              const pt = pl[idx];
+              if (pt && (pt.visibility === undefined || pt.visibility > 0.4)) {
+                canvasCtx.beginPath();
+                canvasCtx.arc(pt.x * w, pt.y * h, 3.5, 0, 2 * Math.PI);
+                canvasCtx.fill();
+              }
+            }
           }
-          if (results.leftHandLandmarks) {
-            window.drawConnectors(canvasCtx, results.leftHandLandmarks, window.HAND_CONNECTIONS, {color: '#00f3ff', lineWidth: 4});
-            window.drawLandmarks(canvasCtx, results.leftHandLandmarks, {color: '#ccff00', lineWidth: 2, radius: 3});
+          // 2. Left Hand: Tesla Autopilot precision vector (Cyan/Electric Blue with Emerald tips)
+          if (results.leftHandLandmarks && window.drawConnectors) {
+            window.drawConnectors(canvasCtx, results.leftHandLandmarks, window.HAND_CONNECTIONS, {
+              color: 'rgba(56, 189, 248, 0.85)',
+              lineWidth: 2
+            });
+            window.drawLandmarks(canvasCtx, results.leftHandLandmarks, {
+              color: '#34D399',
+              fillColor: '#34D399',
+              lineWidth: 1.5,
+              radius: 2.5
+            });
           }
-          if (results.rightHandLandmarks) {
-            window.drawConnectors(canvasCtx, results.rightHandLandmarks, window.HAND_CONNECTIONS, {color: '#00f3ff', lineWidth: 4});
-            window.drawLandmarks(canvasCtx, results.rightHandLandmarks, {color: '#ff0055', lineWidth: 2, radius: 3});
+          // 3. Right Hand: Tesla Autopilot precision vector (Cyan/Electric Blue with Emerald tips)
+          if (results.rightHandLandmarks && window.drawConnectors) {
+            window.drawConnectors(canvasCtx, results.rightHandLandmarks, window.HAND_CONNECTIONS, {
+              color: 'rgba(56, 189, 248, 0.85)',
+              lineWidth: 2
+            });
+            window.drawLandmarks(canvasCtx, results.rightHandLandmarks, {
+              color: '#34D399',
+              fillColor: '#34D399',
+              lineWidth: 1.5,
+              radius: 2.5
+            });
           }
           
           canvasCtx.restore();
@@ -184,8 +245,8 @@ const CameraFeed = ({ onFrameCaptured, onModelStatus, onFrameTelemetry }) => {
                 isProcessing = false;
               }
             },
-            width: 640,
-            height: 480
+            width: 1280,
+            height: 720
           });
           
           camera.start().then(() => {
@@ -224,14 +285,14 @@ const CameraFeed = ({ onFrameCaptured, onModelStatus, onFrameTelemetry }) => {
       {/* Visible high-res canvas with skeletal drawing */}
       <canvas 
         ref={canvasRef} 
-        width={640} 
-        height={480} 
+        width={1280} 
+        height={720} 
         className="main-camera-canvas"
       />
       {!isStreaming && (
         <div className="camera-loading-overlay">
-          <div className="spinner"></div>
-          <p className="loading-text">Starting High-Definition Camera Stream...</p>
+          <div className="apple-spinner"></div>
+          <p className="loading-text">Initializing Vision Pipeline...</p>
         </div>
       )}
     </div>

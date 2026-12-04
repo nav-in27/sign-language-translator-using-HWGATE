@@ -204,26 +204,31 @@ class ISLInferenceEngine:
         self.hand_missing_counter = 0
         self.uncertain_eval_counter = 0
         self.stationary_eval_counter = 0
-        self.cooldown_frames = 10        # Responsive cooldown (~333ms) to prevent duplicate confirmation without stalling next sign
+        self.cooldown_frames = 12        # Responsive cooldown to prevent chatter/duplicates
         self.cooldown_counter = 0
         self.missing_frames_counter = 0
         self.max_tracking_loss_frames = 12  # 12 frames (~400ms at 30fps) before resting hand reset
         self.max_frame_age_sec = 1.0       # >1.0s gap between frames is treated as stream interruption
 
+        # Sign-event completion and retraction protection
+        self.waiting_for_completion = False
+        self.completion_counter = 0
+        self.max_completion_frames = 20    # ~667ms post-confirmation hold to absorb retraction motion
+
         # Calibrated thresholds (50-class production: random baseline = 0.02)
         self.temperature_cal = 1.0
-        self.min_confidence = 0.42       # Calibrated threshold rejecting transient arm motion noise
-        self.min_margin = 0.06           # Minimum difference between top-1 and top-2 candidates
+        self.min_confidence = 0.35       # Calibrated threshold rejecting noise while accepting authentic signs
+        self.min_margin = 0.04           # Minimum difference between top-1 and top-2 candidates
         self.max_entropy = 4.20          # Maximum Shannon entropy gate
         self.min_prototype_sim = 0.35    # Calibrated prototype cosine similarity threshold
 
         # Hand quality and active signing space thresholds
         self.min_hand_points = 3         # At least 3 hand joints detected
         self.min_hand_conf = 0.10        # Per-joint confidence threshold
-        self.min_motion_energy = 0.0065  # Calibrated to reject resting sensor noise (~0.001-0.003) while admitting signs (>0.012)
+        self.min_motion_energy = 0.0015  # Calibrated to reject frozen noise (<0.001) while admitting held sign postures (>0.002)
 
         # Stability tracking & post-confirmation cooldown
-        self.min_consecutive_frames = 3  # Require 3 consecutive matching evaluations (~200ms) for rock-solid stability
+        self.min_consecutive_frames = 3  # Fast, responsive confirmation (2-3 consecutive matching evaluations)
 
         self.raw_frame_buffer = deque(maxlen=self.window_size)
         self.candidate_history = deque(maxlen=8)
@@ -249,7 +254,11 @@ class ISLInferenceEngine:
         self.loaded_artifact_sha256: Optional[str] = None
         self.loaded_at_utc: Optional[str] = None
         self.load_error: Optional[str] = None
-        if os.path.exists(os.path.join(ROOT_DIR, "checkpoints", "achwgate_50class_production_best.pth")):
+        vocab_mode = os.environ.get("ISL_VOCAB_MODE", "50")
+        if vocab_mode == "136":
+            self.production_checkpoint_path = os.path.join(ROOT_DIR, "checkpoints", "achwgate_136class_production_best.pth")
+            self.manifest_path = os.path.join(ROOT_DIR, "configs", "authoritative_136_classes_manifest.json")
+        elif os.path.exists(os.path.join(ROOT_DIR, "checkpoints", "achwgate_50class_production_best.pth")):
             self.production_checkpoint_path = os.path.join(ROOT_DIR, "checkpoints", "achwgate_50class_production_best.pth")
             self.manifest_path = os.path.join(ROOT_DIR, "configs", "selected_50_classes_manifest.json")
         else:
@@ -277,14 +286,20 @@ class ISLInferenceEngine:
         return self.pytorch_model
 
     def _load_label_map(self) -> Dict[str, int]:
-        paths = [
-            os.path.join(BASE_DIR, "models", "label_map.json"),
-            os.path.join(ROOT_DIR, "configs", "selected_50_classes_manifest.json"),
-            os.path.join(ROOT_DIR, "configs", "authoritative_136_classes_manifest.json"),
-            os.path.join(ROOT_DIR, "data", "unified_50class", "label_map.json"),
-            os.path.join(ROOT_DIR, "data", "unified_136class", "label_map.json"),
-            os.path.join(ROOT_DIR, "models", "label_map.json"),
-        ]
+        vocab_mode = os.environ.get("ISL_VOCAB_MODE", "50")
+        if vocab_mode == "136":
+            paths = [
+                os.path.join(ROOT_DIR, "configs", "authoritative_136_classes_manifest.json"),
+                os.path.join(BASE_DIR, "models", "label_map_136class.json"),
+                os.path.join(ROOT_DIR, "data", "unified_136class", "label_map.json"),
+            ]
+        else:
+            paths = [
+                os.path.join(BASE_DIR, "models", "label_map.json"),
+                os.path.join(ROOT_DIR, "configs", "selected_50_classes_manifest.json"),
+                os.path.join(ROOT_DIR, "data", "unified_50class", "label_map.json"),
+                os.path.join(ROOT_DIR, "models", "label_map.json"),
+            ]
         for p in paths:
             if os.path.exists(p):
                 with open(p, "r", encoding="utf-8") as f:
@@ -321,11 +336,17 @@ class ISLInferenceEngine:
             raise ValueError(f"Invalid label map at {source}: indices must be contiguous from zero")
 
     def _load_prototypes(self) -> Optional[np.ndarray]:
-        paths = [
-            os.path.join(BASE_DIR, "models", "class_prototypes.npy"),
-            os.path.join(ROOT_DIR, "models", "class_prototypes.npy"),
-            os.path.join(TRAINING_DIR, "class_prototypes.npy"),
-        ]
+        vocab_mode = os.environ.get("ISL_VOCAB_MODE", "50")
+        if vocab_mode == "136":
+            paths = [
+                os.path.join(BASE_DIR, "models", "class_prototypes_136class.npy")
+            ]
+        else:
+            paths = [
+                os.path.join(BASE_DIR, "models", "class_prototypes.npy"),
+                os.path.join(ROOT_DIR, "models", "class_prototypes.npy"),
+                os.path.join(TRAINING_DIR, "class_prototypes.npy"),
+            ]
         for p in paths:
             if os.path.exists(p):
                 prototypes = np.load(p)
@@ -347,9 +368,16 @@ class ISLInferenceEngine:
                 self.reverse_map[idx] = str(k)
         self.num_classes = len(set(self.label_map.values()))
 
-        onnx_paths = [
-            os.path.join(BASE_DIR, "models", "ac_hwgate.onnx")
-        ]
+        vocab_mode = os.environ.get("ISL_VOCAB_MODE", "50")
+        if vocab_mode == "136":
+            onnx_paths = [
+                os.path.join(BASE_DIR, "models", "ac_hwgate_136class.onnx"),
+                os.path.join(ROOT_DIR, "checkpoints", "achwgate_136class_production_best.onnx")
+            ]
+        else:
+            onnx_paths = [
+                os.path.join(BASE_DIR, "models", "ac_hwgate.onnx")
+            ]
         production_onnx_exists = os.path.exists(onnx_paths[0])
         if not production_onnx_exists:
             self.load_error = f"Configured production ONNX artifact is missing: {onnx_paths[0]}"
@@ -584,6 +612,8 @@ class ISLInferenceEngine:
         self.last_confirmed_event_id = None
         self.current_held_sign = None
         self.bout_confirmed_sign = None
+        self.waiting_for_completion = False
+        self.completion_counter = 0
         self.last_stable_result = PredictionResult("UNKNOWN_SIGN", 0.0, True, state=RecognitionState.WAITING)
 
     def preprocess_frame(self, keypoints: Union[List[List[float]], np.ndarray]) -> np.ndarray:
@@ -749,6 +779,36 @@ class ISLInferenceEngine:
             self.hand_present_counter = 0
             self.uncertain_eval_counter = 0
 
+            # If waiting for completion, hand dropping completes the sign stroke
+            if self.waiting_for_completion:
+                if self.missing_frames_counter >= 2:
+                    self.waiting_for_completion = False
+                    self.completion_counter = 0
+                    self.bout_confirmed_sign = None
+                    self.state = RecognitionState.WAITING
+                    self.last_status = RecognitionState.WAITING
+                    self.raw_frame_buffer.clear()
+                    self.candidate_history.clear()
+                    self.provisional_sign = None
+                    res = PredictionResult(
+                        "UNKNOWN_SIGN", 0.0, True,
+                        state=RecognitionState.WAITING,
+                        seq_id=seq_id,
+                        timestamp=current_time,
+                        session_id=self.session_id,
+                        window_id=current_window_id,
+                        buffer_length_before=buf_len_before,
+                        buffer_length_after=0,
+                        frame_age=frame_age,
+                        previous_confirmed_sign=self.last_confirmed_sign,
+                        previous_translation=self.last_confirmed_translation,
+                        is_previous_translation=bool(self.last_confirmed_translation),
+                        speech_action="none",
+                        rejection_reason="stroke_completed_hands_lowered"
+                    )
+                    self._record_trace(res, hand_pose_status=hand_pose_status, reset_reason="stroke_completed_hands_lowered")
+                    return res
+
             # Hand-drop stroke completion: if a sign was actively being recognized before hand lowered
             provisional_valid = (
                 self.provisional_sign and
@@ -761,6 +821,7 @@ class ISLInferenceEngine:
 
             if (
                 self.missing_frames_counter == 1 and
+                not self.waiting_for_completion and
                 self.bout_confirmed_sign is None and
                 buf_len_before >= self.min_frames and
                 provisional_valid and
@@ -784,16 +845,14 @@ class ISLInferenceEngine:
                     new_event_id = self.last_confirmed_event_id
                     speech_act = "none"
 
-                try:
-                    from translator import nmt_engine
-                except ImportError:
-                    from backend.translator import nmt_engine
-                confirmed_translation = nmt_engine.translate_sign(completed_class)
+                confirmed_translation = self.translator.translate_sign(completed_class)
                 self.last_confirmed_translation = confirmed_translation
 
                 self.state = RecognitionState.CONFIRMED
                 self.last_status = RecognitionState.CONFIRMED
                 self.cooldown_counter = self.cooldown_frames
+                self.waiting_for_completion = True
+                self.completion_counter = 0
                 self.candidate_history.clear()
                 self.raw_frame_buffer.clear()
                 self.provisional_sign = None
@@ -817,7 +876,7 @@ class ISLInferenceEngine:
                     speech_action=speech_act,
                     top_predictions=self.top_k_predictions,
                     reset_reason="hand_drop_stroke_completion",
-                    model_version=f"AC-HWGATE-v2-{self.num_classes}class-ONNX",
+                    model_version=f"AC-HWGATE-v2-{self.num_classes}class-{'ONNX' if self.ort_session is not None else 'PyTorch'}",
                     engine=self.engine_type
                 )
                 self.last_stable_result = res
@@ -831,6 +890,8 @@ class ISLInferenceEngine:
                 self.provisional_sign = None
                 self.current_held_sign = None
                 self.bout_confirmed_sign = None
+                self.waiting_for_completion = False
+                self.completion_counter = 0
                 self.active_frame_counter = 0
                 self.state = RecognitionState.WAITING
                 self.last_status = RecognitionState.WAITING
@@ -881,6 +942,50 @@ class ISLInferenceEngine:
         self.missing_frames_counter = 0
         self.hand_present_counter += 1
         self.active_frame_counter += 1
+
+        # Post-confirmation completion phase (absorbs hand retraction / transition)
+        if self.waiting_for_completion:
+            self.completion_counter += 1
+            self.raw_frame_buffer.append(kp_arr)
+            # Check if user has paused (stationary) or timeout reached
+            recent_kps = np.stack(list(self.raw_frame_buffer), axis=0) if len(self.raw_frame_buffer) > 4 else None
+            lh_energy = float(np.mean(np.std(recent_kps[:, 33:54, :], axis=0))) if recent_kps is not None and lh_vis >= self.min_hand_points else 0.0
+            rh_energy = float(np.mean(np.std(recent_kps[:, 54:75, :], axis=0))) if recent_kps is not None and rh_vis >= self.min_hand_points else 0.0
+            motion_energy = max(lh_energy, rh_energy)
+
+            if (motion_energy < self.min_motion_energy and self.completion_counter >= 6) or self.completion_counter >= self.max_completion_frames:
+                self.waiting_for_completion = False
+                self.completion_counter = 0
+                self.bout_confirmed_sign = None
+                self.raw_frame_buffer.clear()
+                self.candidate_history.clear()
+                self.state = RecognitionState.WAITING
+                self.last_status = RecognitionState.WAITING
+
+            # While in completion phase: hold last confirmed sign, do NOT evaluate retraction movement as a new sign!
+            res = PredictionResult(
+                self.last_confirmed_sign or "UNKNOWN_SIGN",
+                float(self.last_stable_result[1]),
+                not bool(self.last_confirmed_sign),
+                state=RecognitionState.CONFIRMED if self.last_confirmed_sign else RecognitionState.WAITING,
+                seq_id=seq_id,
+                timestamp=current_time,
+                session_id=self.session_id,
+                window_id=current_window_id,
+                buffer_length_before=buf_len_before,
+                buffer_length_after=0,
+                frame_age=frame_age,
+                event_id=self.last_confirmed_event_id,
+                confirmed_sign=self.last_confirmed_sign,
+                translation=self.last_confirmed_translation,
+                previous_confirmed_sign=self.last_confirmed_sign,
+                previous_translation=self.last_confirmed_translation,
+                is_previous_translation=False,
+                speech_action="none",
+                top_predictions=self.top_k_predictions,
+                rejection_reason="waiting_for_sign_completion"
+            )
+            return res
 
         # Post-confirmation cooldown check
         if self.cooldown_counter > 0:
@@ -1075,6 +1180,57 @@ class ISLInferenceEngine:
 
         self.stationary_eval_counter = 0
 
+        # Gate 2.5: Skeletal Biomechanical Coherence Check
+        # Check whether detected hands and pose have plausible physical geometry (not dispersed random noise)
+        lh_valid = True
+        rh_valid = True
+
+        # Torso check: If pose shoulders are detected, they must have physical separation (> 0.10)
+        if np.sum(conf_arr[11:13] >= 0.25) == 2:
+            shoulder_dist = float(np.linalg.norm(kp_arr[11] - kp_arr[12]))
+            if shoulder_dist < 0.10:
+                lh_valid = False
+                rh_valid = False
+
+        if lh_vis >= self.min_hand_points:
+            lh_wrist = kp_arr[33]
+            lh_span = float(np.max(np.linalg.norm(kp_arr[33:54] - lh_wrist, axis=-1)))
+            lh_std = float(np.mean(np.std(kp_arr[33:54], axis=0)))
+            if lh_span > 0.50 or lh_std > 0.16 or lh_span < 0.02:
+                lh_valid = False
+        if rh_vis >= self.min_hand_points:
+            rh_wrist = kp_arr[54]
+            rh_span = float(np.max(np.linalg.norm(kp_arr[54:75] - rh_wrist, axis=-1)))
+            rh_std = float(np.mean(np.std(kp_arr[54:75], axis=0)))
+            if rh_span > 0.50 or rh_std > 0.16 or rh_span < 0.02:
+                rh_valid = False
+
+        if not lh_valid and not rh_valid:
+            # Neither hand is physically coherent - reject as UNKNOWN_SIGN without invoking model
+            self.candidate_history.append("UNKNOWN_SIGN")
+            self.uncertain_eval_counter += 1
+            res = PredictionResult(
+                "UNKNOWN_SIGN",
+                0.0,
+                True,
+                state=RecognitionState.RECOGNIZING,
+                seq_id=seq_id,
+                timestamp=current_time,
+                session_id=self.session_id,
+                window_id=current_window_id,
+                buffer_length_before=buf_len_before,
+                buffer_length_after=buf_len_after,
+                frame_age=frame_age,
+                provisional_sign=None,
+                previous_confirmed_sign=self.last_confirmed_sign,
+                previous_translation=self.last_confirmed_translation,
+                is_previous_translation=bool(self.last_confirmed_translation),
+                speech_action="none",
+                rejection_reason="biomechanical_hand_incoherence"
+            )
+            self._record_trace(res, rejection_reason=res.rejection_reason)
+            return res
+
         # Feature Extraction & Model Inference (resamples rolling buffer to 32 frames)
         t_infer_start = time.perf_counter()
         seq_features = feature_extractor.process_sequence_np(list(self.raw_frame_buffer))
@@ -1197,7 +1353,11 @@ class ISLInferenceEngine:
             self.last_status = RecognitionState.RECOGNIZING
             # Maintain stable provisional sign if recent history has consistent agreement, preventing 66ms flicker
             prov_to_report = None
-            if len(self.candidate_history) >= 2 and self.candidate_history[-1] == self.candidate_history[-2]:
+            if (
+                len(self.candidate_history) >= 2 and
+                self.candidate_history[-1] == self.candidate_history[-2] and
+                self.candidate_history[-1] not in ("UNKNOWN_SIGN", "IDLE", "UNCERTAIN", "DETECTING...", "WAITING FOR SIGN")
+            ):
                 prov_to_report = self.candidate_history[-1]
             res = PredictionResult(
                 "DETECTING...", top1_prob, True,
@@ -1246,19 +1406,23 @@ class ISLInferenceEngine:
         recent_candidates = list(self.candidate_history)
 
         # Gate 5: Temporal Consistency Check
+        # Fast confirmation: 2 consecutive matching evaluations if high confidence (>= 0.75), else 3
+        required_consistency = 2 if top1_prob >= 0.75 else min(self.min_consecutive_frames, 3)
         if (
-            len(recent_candidates) >= self.min_consecutive_frames and
-            len(set(recent_candidates[-self.min_consecutive_frames:])) == 1 and
+            len(recent_candidates) >= required_consistency and
+            len(set(recent_candidates[-required_consistency:])) == 1 and
             recent_candidates[-1] not in ["UNKNOWN_SIGN", "IDLE", "UNCERTAIN", "DETECTING...", "WAITING FOR SIGN"]
         ):
-            stable_class = recent_candidates[-1]
-            if self.bout_confirmed_sign is not None:
-                # Active bout already confirmed a gesture: hold the confirmed sign and prevent rapid duplicate events or flickering
+            candidate_sign = recent_candidates[-1]
+            if self.bout_confirmed_sign is not None and candidate_sign == self.bout_confirmed_sign:
+                # Active bout already confirmed this exact sign: hold without duplicate event or speech
                 stable_class = self.bout_confirmed_sign
                 is_same_held = True
                 new_event_id = self.last_confirmed_event_id
                 speech_act = "none"
             else:
+                # New sign confirmed in current bout or first sign!
+                stable_class = candidate_sign
                 self.bout_confirmed_sign = stable_class
                 is_same_held = (stable_class == self.current_held_sign)
                 if not is_same_held:
@@ -1272,22 +1436,18 @@ class ISLInferenceEngine:
                     new_event_id = self.last_confirmed_event_id
                     speech_act = "none"
 
-            try:
-                from translator import nmt_engine
-            except ImportError:
-                from backend.translator import nmt_engine
-            confirmed_translation = nmt_engine.translate_sign(stable_class)
+            confirmed_translation = self.translator.translate_sign(stable_class)
             self.last_confirmed_translation = confirmed_translation
 
             self.state = RecognitionState.CONFIRMED
             self.last_status = RecognitionState.CONFIRMED
             self.cooldown_counter = self.cooldown_frames
+            self.waiting_for_completion = True
+            self.completion_counter = 0
             self.candidate_history.clear()
-            # Retain recent 8 frames of transitional movement to prevent cold 16-frame stall before next sign
-            recent_frames = list(self.raw_frame_buffer)[-8:] if len(self.raw_frame_buffer) >= 8 else list(self.raw_frame_buffer)
+            # Cleanly flush buffer on confirmation so transitional retraction movement cannot trigger false words
             self.raw_frame_buffer.clear()
-            self.raw_frame_buffer.extend(recent_frames)
-            buf_len_after = len(self.raw_frame_buffer)
+            buf_len_after = 0
 
             res = PredictionResult(
                 stable_class, top1_prob, False,
@@ -1308,7 +1468,7 @@ class ISLInferenceEngine:
                 speech_action=speech_act,
                 top_predictions=top_k_preds,
                 reset_reason="sign_confirmed_cooldown",
-                model_version=f"AC-HWGATE-v2-{self.num_classes}class-ONNX",
+                model_version=f"AC-HWGATE-v2-{self.num_classes}class-{'ONNX' if self.ort_session is not None else 'PyTorch'}",
                 engine=self.engine_type,
                 latency_ms={"model_inference_ms": round(infer_latency_ms, 2)}
             )
@@ -1387,6 +1547,23 @@ class ISLInferenceEngine:
         """
         current_time = timestamp if timestamp > 0.0 else time.time()
         seq_tensor = np.expand_dims(seq_features, axis=0) if seq_features.ndim == 3 else seq_features
+
+        # Gate 2: Temporal Motion Dynamics & Kinematic Continuity Check
+        pos_data = seq_tensor[0, :, :, :2]
+        motion = float(np.max(np.std(pos_data, axis=0)))
+        spread = float(np.std(pos_data))
+        d_pos = float(np.linalg.norm(pos_data[1:] - pos_data[:-1], axis=-1).mean())
+        continuity_ratio = d_pos / (spread + 1e-6)
+
+        if motion < self.min_motion_energy or continuity_ratio > 0.65 or not np.isfinite(seq_tensor).all():
+            return PredictionResult(
+                "UNKNOWN_SIGN", 0.0, True,
+                state=RecognitionState.UNCERTAIN,
+                seq_id=seq_id,
+                timestamp=current_time,
+                top_predictions=[],
+                rejection_reason="insufficient_motion_or_kinematic_incoherence"
+            )
         embeddings: Optional[np.ndarray] = None
         if self.ort_session is not None:
             input_name = self.ort_session.get_inputs()[0].name
@@ -1450,11 +1627,7 @@ class ISLInferenceEngine:
         raw_class = self.reverse_map.get(top1_idx, "UNKNOWN_SIGN")
         clean_class = raw_class.upper()
 
-        try:
-            from translator import nmt_engine
-        except ImportError:
-            from backend.translator import nmt_engine
-        confirmed_translation = nmt_engine.translate_sign(clean_class)
+        confirmed_translation = self.translator.translate_sign(clean_class)
 
         return PredictionResult(
             clean_class, top1_prob, False,
@@ -1464,7 +1637,7 @@ class ISLInferenceEngine:
             confirmed_sign=clean_class,
             translation=confirmed_translation,
             top_predictions=top_k_preds,
-            model_version=f"AC-HWGATE-v2-{self.num_classes}class-ONNX",
+            model_version=f"AC-HWGATE-v2-{self.num_classes}class-{'ONNX' if self.ort_session is not None else 'PyTorch'}",
             engine=self.engine_type
         )
 
