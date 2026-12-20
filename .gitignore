@@ -64,14 +64,8 @@ scratch/
 
 # Large raw benchmark traces (>100MB)
 reports/*_baseline_results.json
-reports/achwgate_136class_baseline_results.json
 
-# Repair backup snapshots & temporary academic document templates
-backups/backup_*/
-AGB1303_*
-AC_HWGATE_Sign_Language_Translator_Project_Report.*
-reports_template_extracted_text.txt
-
-# Personal webcam & screen-recording snapshots
+# Repair backups & local snapshots
+backups/
 reports/*.jpg
 

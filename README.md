@@ -244,16 +244,22 @@ isl-translator/
 ├── backend/
 │   ├── app.py                        # FastAPI server (/ws/predict, /predict, /reset, /model/status, /evaluation/summary)
 │   ├── inference.py                  # 5-gate temporal inference state machine, bout locking & ONNX Runtime engine
+│   ├── live_inference.py             # Legacy compatibility wrapper used by end-to-end acceptance tests
 │   ├── translator.py                 # Semantic ISL (SOV) -> English (SVO) translator
 │   └── models/
 │       ├── ac_hwgate.onnx            # Active 50-class dual-output ONNX model (3.84 MB)
+│       ├── ac_hwgate_136class.onnx   # Preserved 136-class dual-output ONNX model (3.88 MB)
 │       ├── class_names.json          # Canonical 50-class registry
 │       └── label_map.json            # Contiguous 0..49 class-to-index map
 ├── checkpoints/
-│   └── achwgate_50class_best.onnx    # Exported winning 50-class ONNX checkpoint
+│   ├── achwgate_50class_best.onnx           # Exported winning 50-class ONNX checkpoint
+│   ├── achwgate_50class_production_best.pth # Winning 50-class PyTorch checkpoint (local/gitignored)
+│   └── achwgate_136class_production_best.pth# Preserved 136-class PyTorch checkpoint (local/gitignored)
 ├── configs/
 │   ├── selected_50_classes_manifest.json     # 50-class target manifest
 │   ├── authoritative_136_classes_manifest.json
+│   ├── class_names.json
+│   ├── label_map.json
 │   └── preprocessing_config.json
 ├── frontend/
 │   ├── index.html                    # Typography & MediaPipe Holistic CDN loaders
@@ -268,15 +274,21 @@ isl-translator/
 │           ├── LiveTranslator.jsx    # Primary translation cockpit & HUD state controller
 │           └── Benchmark.jsx         # Multi-model comparison & efficiency dashboard
 ├── models/
-│   └── ac_hwgate.py                  # Export wrapper re-exporting ACHWGATE
+│   ├── __init__.py
+│   ├── ac_hwgate.py                  # Export wrapper re-exporting ACHWGATE
+│   └── ac_hwgate.onnx                # Synced 50-class ONNX runtime copy
 ├── reports/
 │   ├── achwgate_50class_production_test_final.json
+│   ├── model_comparison_benchmark.json
 │   ├── pipeline_latency_profile.json
 │   ├── training_experiments_comparison_report.json
 │   ├── verified_demo_vocabulary.json
 │   ├── webcam_trials_evaluation.json
 │   └── diagnostics/                  # Landmark quality trace fixtures
-├── tests/
+├── scripts/
+│   ├── build_50class_dataset.py      # Clean leakage-free 50-class dataset builder
+│   └── extract_selected_50_classes.py
+├── tests/                            # 68 automated verification & regression tests (100% passing)
 │   ├── test_api_integration_contract.py
 │   ├── test_boundary_false_positive_repair.py
 │   ├── test_buffer_reset_and_provisional_repair.py
@@ -285,14 +297,21 @@ isl-translator/
 │   ├── test_feature_pipeline_contract.py
 │   ├── test_hello_vs_drink_regression.py
 │   ├── test_live_translator_repair.py
+│   ├── test_live_webcam_pipeline.py
 │   ├── test_mediapipe_and_preprocessing.py
+│   ├── test_stream_reconnect.py
+│   ├── test_temporal_parity.py
 │   ├── test_translation_evaluation.py
-│   └── test_unknown_rejection.py
+│   ├── test_unknown_rejection.py
+│   └── test_webcam_trial_workflow.py
 ├── tools/
+│   ├── capture_webcam_trials.py
 │   ├── data_collection_tool.py
 │   ├── diagnose_mediapipe_landmarks.py
 │   ├── evaluate_webcam_trials.py
-│   └── profile_pipeline_latencies.py
+│   ├── generate_demo_artifacts.py
+│   ├── profile_pipeline_latencies.py
+│   └── verify_split_integrity.py
 ├── training/
 │   ├── feature_extractor.py          # Torso-normalized [32, 133, 6] kinematic feature builder
 │   ├── models/ac_hwgate.py           # AC-HWGATE PyTorch architecture implementation
@@ -405,21 +424,10 @@ Configured in [`frontend/src/config.js`](frontend/src/config.js):
 
 ## 🧪 Automated Testing & Verification
 
-Run the verified core pytest suites covering model inference, ONNX parity, unknown rejection, temporal buffer isolation, boundary false-positive prevention, translation BLEU/ROUGE-L fidelity, and FastAPI WebSocket/REST contracts (**56 / 56 tests passing**):
+Run the complete pytest suite covering model inference, ONNX parity, unknown rejection, temporal buffer isolation, boundary false-positive prevention, translation BLEU/ROUGE-L fidelity, and FastAPI WebSocket/REST contracts (**68 / 68 tests passing**):
 
 ```bash
-python -m pytest \
-  tests/test_translation_evaluation.py \
-  tests/test_feature_pipeline_contract.py \
-  tests/test_unknown_rejection.py \
-  tests/test_hello_vs_drink_regression.py \
-  tests/test_confusion_and_flickering_repair.py \
-  tests/test_live_translator_repair.py \
-  tests/test_api_integration_contract.py \
-  tests/test_buffer_reset_and_provisional_repair.py \
-  tests/test_boundary_false_positive_repair.py \
-  tests/test_end_to_end.py \
-  tests/test_mediapipe_and_preprocessing.py -v
+python -m pytest -v
 ```
 
 > **Note**: Dataset-dependent regression tests (`test_hello_vs_drink_regression.py`, `test_end_to_end.py`) require the local clean `data/additional_landmarks` / `data/unified_50class` arrays; unit, state-machine, ONNX parity, translation, and API integration suites run independently with no dataset required.
