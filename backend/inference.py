@@ -1,10 +1,8 @@
-"""
-AC-HWGATE High-Speed Real-Time Inference Engine with Multi-Stage Unknown Sign Rejection.
-Optimized for 104-Class ISL Recognition with Rolling Temporal Buffer and Instant Confirmation.
-Bit-Exact Parity with FeatureExtractor and ONNX Runtime Acceleration.
-"""
+"""Manifest-backed ONNX recognition and legacy AC-HWGATE event policy."""
 
 import sys
+from pathlib import Path
+from copy import copy
 import os
 import torch
 import torch.nn as nn
@@ -100,7 +98,7 @@ class PredictionResult(tuple):
         buffer_length_before: int = 0,
         buffer_length_after: int = 0,
         frame_age: float = 0.0,
-        model_version: str = "AC-HWGATE-v2-50class-ONNX",
+        model_version: str = "unspecified",
         engine: str = "AC-HWGATE",
         latency_ms: Optional[Dict[str, float]] = None
     ):
@@ -170,7 +168,12 @@ class ISLInferenceEngine:
     Supports explicit states (WAITING, COLLECTING_FRAMES, RECOGNIZING, CONFIRMED, UNCERTAIN),
     Sequence ID out-of-order rejection, event-based confirmation, and verified isolated translation.
     """
-    def __init__(self):
+    def __init__(self, bundle=None):
+        self.bundle = bundle or os.environ.get("ISL_BUNDLE")
+        registry = json.loads((Path(ROOT_DIR)/"configs/deployed.json").read_text())
+        selection = os.getenv("ISL_VOCAB_MODE") or registry["default"]
+        self.profile = registry["profiles"][registry["aliases"].get(selection,selection)]
+        self.entries = []
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
         # Rolling Temporal Buffer Parameters (T = 32 window matching AC-HWGATE 32-frame contract)
@@ -215,7 +218,7 @@ class ISLInferenceEngine:
         self.completion_counter = 0
         self.max_completion_frames = 20    # ~667ms post-confirmation hold to absorb retraction motion
 
-        # Calibrated thresholds (50-class production: random baseline = 0.02)
+        # Replaced by artifact-specific calibration on successful load.
         self.temperature_cal = 1.0
         self.min_confidence = 0.35       # Calibrated threshold rejecting noise while accepting authentic signs
         self.min_margin = 0.04           # Minimum difference between top-1 and top-2 candidates
@@ -237,16 +240,6 @@ class ISLInferenceEngine:
         # Instrumentation log (stores last 200 pipeline events for trace inspection)
         self.event_log = deque(maxlen=200)
 
-        # Load authoritative ground-truth label map & prototypes
-        self.label_map = self._load_label_map()
-        self.reverse_map = {}
-        for k, v in self.label_map.items():
-            idx = int(v)
-            if idx not in self.reverse_map or "_" in k:
-                self.reverse_map[idx] = str(k)
-        self.num_classes = len(set(self.label_map.values()))
-        self.prototypes = self._load_prototypes()
-
         self.ort_session = None
         self.pytorch_model = None
         self.engine_type = "None"
@@ -254,16 +247,8 @@ class ISLInferenceEngine:
         self.loaded_artifact_sha256: Optional[str] = None
         self.loaded_at_utc: Optional[str] = None
         self.load_error: Optional[str] = None
-        vocab_mode = os.environ.get("ISL_VOCAB_MODE", "50")
-        if vocab_mode == "136":
-            self.production_checkpoint_path = os.path.join(ROOT_DIR, "checkpoints", "achwgate_136class_production_best.pth")
-            self.manifest_path = os.path.join(ROOT_DIR, "configs", "authoritative_136_classes_manifest.json")
-        elif os.path.exists(os.path.join(ROOT_DIR, "checkpoints", "achwgate_50class_production_best.pth")):
-            self.production_checkpoint_path = os.path.join(ROOT_DIR, "checkpoints", "achwgate_50class_production_best.pth")
-            self.manifest_path = os.path.join(ROOT_DIR, "configs", "selected_50_classes_manifest.json")
-        else:
-            self.production_checkpoint_path = os.path.join(ROOT_DIR, "checkpoints", "achwgate_136class_production_best.pth")
-            self.manifest_path = os.path.join(ROOT_DIR, "configs", "authoritative_136_classes_manifest.json")
+        self.production_checkpoint_path = os.path.join(ROOT_DIR,"checkpoints",self.profile["checkpoint"])
+        self.manifest_path = os.path.join(ROOT_DIR,"configs",self.profile["manifest"])
 
         try:
             from translator import nmt_engine
@@ -286,20 +271,7 @@ class ISLInferenceEngine:
         return self.pytorch_model
 
     def _load_label_map(self) -> Dict[str, int]:
-        vocab_mode = os.environ.get("ISL_VOCAB_MODE", "50")
-        if vocab_mode == "136":
-            paths = [
-                os.path.join(ROOT_DIR, "configs", "authoritative_136_classes_manifest.json"),
-                os.path.join(BASE_DIR, "models", "label_map_136class.json"),
-                os.path.join(ROOT_DIR, "data", "unified_136class", "label_map.json"),
-            ]
-        else:
-            paths = [
-                os.path.join(BASE_DIR, "models", "label_map.json"),
-                os.path.join(ROOT_DIR, "configs", "selected_50_classes_manifest.json"),
-                os.path.join(ROOT_DIR, "data", "unified_50class", "label_map.json"),
-                os.path.join(ROOT_DIR, "models", "label_map.json"),
-            ]
+        paths = [os.path.join(ROOT_DIR,self.profile["labels"])]
         for p in paths:
             if os.path.exists(p):
                 with open(p, "r", encoding="utf-8") as f:
@@ -336,48 +308,76 @@ class ISLInferenceEngine:
             raise ValueError(f"Invalid label map at {source}: indices must be contiguous from zero")
 
     def _load_prototypes(self) -> Optional[np.ndarray]:
-        vocab_mode = os.environ.get("ISL_VOCAB_MODE", "50")
-        if vocab_mode == "136":
-            paths = [
-                os.path.join(BASE_DIR, "models", "class_prototypes_136class.npy")
-            ]
-        else:
-            paths = [
-                os.path.join(BASE_DIR, "models", "class_prototypes.npy"),
-                os.path.join(ROOT_DIR, "models", "class_prototypes.npy"),
-                os.path.join(TRAINING_DIR, "class_prototypes.npy"),
-            ]
-        for p in paths:
-            if os.path.exists(p):
-                prototypes = np.load(p)
-                print(f"[AC-HWGATE] Loaded class prototypes from {p} (shape: {prototypes.shape})")
-                return prototypes
-        print("[!] Note: class_prototypes.npy not found, prototype distance gate fallback to weights.")
-        return None
+        name = self.profile["prototypes"]
+        path = Path(BASE_DIR)/"models"/name
+        # The source distribution has the base ONNX file but no private prototype bank.
+        # An incomplete local checkpoint installation must still fail its integrity checks.
+        if (not path.exists() and self.profile["onnx"] == "ac_hwgate.onnx"
+                and not Path(self.production_checkpoint_path).exists()):
+            print("[AC-HWGATE] Base ONNX only. Prototype rejection is unavailable.")
+            return None
+        if hashlib.sha256(path.read_bytes()).hexdigest()!=self.profile["sha256"][name]:
+            raise ValueError("Unexpected prototype file")
+        return np.load(path)
+
+    def new_stream(self):
+        stream = copy(self)
+        for attr in ('event_log','raw_frame_buffer','candidate_history'):
+            setattr(stream, attr, deque(maxlen=getattr(self, attr).maxlen))
+        stream.reset()
+        stream.session_id = str(uuid.uuid4())
+        return stream
 
     def load_model(self):
         """Loads AC-HWGATE preferring optimized ONNX Runtime."""
         self.ort_session = None
         self.pytorch_model = None
         self.load_error = None
-        self.label_map = self._load_label_map()
-        self.reverse_map = {}
-        for k, v in self.label_map.items():
-            idx = int(v)
-            if idx not in self.reverse_map or "_" in k:
-                self.reverse_map[idx] = str(k)
-        self.num_classes = len(set(self.label_map.values()))
-
-        vocab_mode = os.environ.get("ISL_VOCAB_MODE", "50")
-        if vocab_mode == "136":
-            onnx_paths = [
-                os.path.join(BASE_DIR, "models", "ac_hwgate_136class.onnx"),
-                os.path.join(ROOT_DIR, "checkpoints", "achwgate_136class_production_best.onnx")
-            ]
-        else:
-            onnx_paths = [
-                os.path.join(BASE_DIR, "models", "ac_hwgate.onnx")
-            ]
+        bundle = self.bundle
+        architecture = "AC-HWGATE"
+        self.calibration_source = None
+        if not bundle:
+            self.label_map = self._load_label_map()
+            self.reverse_map = {v:k for k,v in self.label_map.items()}
+            self.num_classes = len(self.label_map)
+            if [self.reverse_map[i] for i in range(self.num_classes)] != self.profile["classes"]:
+                raise ValueError("Label order differs from deployment manifest")
+            self.prototypes = self._load_prototypes()
+            name = self.profile["onnx"]
+            path = Path(BASE_DIR)/"models"/name
+            if hashlib.sha256(path.read_bytes()).hexdigest()!=self.profile["sha256"][name]:
+                raise ValueError("Unexpected model file")
+            onnx_paths = [str(path)]
+        if bundle:
+            folder = Path(bundle).resolve()
+            meta = json.loads((folder / "registry.json").read_text())
+            for name in ("model.onnx", "prototypes.npy"):
+                if hashlib.sha256((folder/name).read_bytes()).hexdigest() != meta["hashes"][name]:
+                    raise ValueError("Bundle checksum mismatch")
+            self.manifest_path = str(folder/"registry.json")
+            self.production_checkpoint_path = str(folder/"best.pt")
+            onnx_paths = [str(folder/"model.onnx")]
+            architecture = meta["config"]["architecture"]
+            self.stream_policy = None
+            validation = Path(ROOT_DIR)/"reports/ensemble_stream_validation.json"
+            if architecture=="ensemble" and validation.is_file():
+                temporal=json.loads(validation.read_text())
+                if temporal["sha256"]==meta["hashes"]["model.onnx"]:
+                    self.stream_policy=temporal["selected"]
+            self.entries = meta["vocabulary"]
+            self.label_map = {v["gloss"]:v["index"] for v in self.entries}
+            if len(self.label_map)!=len(self.entries):
+                raise ValueError("Ambiguous vocabulary")
+            if meta.get("class_order") and meta["class_order"] != sorted(self.label_map,key=self.label_map.get):
+                raise ValueError("Vocabulary order mismatch")
+            self._validate_label_map(self.label_map, self.manifest_path)
+            self.reverse_map = {i:n for n,i in self.label_map.items()}
+            self.num_classes = len(self.label_map)
+            self.prototypes = np.load(folder/"prototypes.npy")
+            self.hands_only = meta["config"].get("hands_only", all(v.get("source")=="ISL500 hand subset" for v in self.entries))
+            self.wants_face = meta["config"].get("face",True) and not self.hands_only
+        if self.prototypes is not None and self.prototypes.shape != (self.num_classes,128):
+            raise ValueError("Prototype mapping mismatch")
         production_onnx_exists = os.path.exists(onnx_paths[0])
         if not production_onnx_exists:
             self.load_error = f"Configured production ONNX artifact is missing: {onnx_paths[0]}"
@@ -388,7 +388,7 @@ class ISLInferenceEngine:
                     opts = ort.SessionOptions()
                     opts.intra_op_num_threads = 4
                     opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-                    session = ort.InferenceSession(onnx_path, opts, providers=["CPUExecutionProvider"])
+                    session = ort.InferenceSession(onnx_path, opts, providers=[p for p in ("CUDAExecutionProvider","CPUExecutionProvider") if p in ort.get_available_providers()])
                     outputs = session.get_outputs()
                     out_shape = outputs[0].shape
                     if len(out_shape) != 2 or out_shape[1] != self.num_classes:
@@ -399,8 +399,20 @@ class ISLInferenceEngine:
                     if len(input_shape) != 4 or input_shape[1:] != [self.window_size, 133, 6]:
                         raise ValueError(f"input shape {input_shape} does not match [batch, 32, 133, 6]")
                     self.ort_session = session
-                    self.engine_type = f"AC-HWGATE ONNX Runtime ({self.num_classes} classes)"
+                    self.engine_type = f"{architecture} ONNX Runtime ({self.num_classes} classes)"
                     self._set_loaded_artifact(onnx_path)
+                    if not bundle:
+                        meta = json.loads((Path(ROOT_DIR)/"configs/calibration.json").read_text())
+                        if self.loaded_artifact_sha256 != meta["model"]:
+                            meta = {}
+                        elif self.label_map != meta["mapping"]:
+                            raise ValueError("Calibrated class map mismatch")
+                    cal = meta.get("calibration", {})
+                    self.temperature_cal = cal.get("temperature", 1.)
+                    self.min_confidence = cal.get("confidence", .7)
+                    self.min_margin = cal.get("margin", .5)
+                    self.class_similarity = cal.get("prototype_min", [self.min_prototype_sim]*self.num_classes)
+                    self.calibration_source = "validation" if cal else "unvalidated defaults"
                     print(f"[AC-HWGATE] Loaded ONNX Runtime model from {onnx_path} ({self.num_classes} classes)")
                     return
                 except Exception as e:
@@ -431,7 +443,7 @@ class ISLInferenceEngine:
                 for chunk in iter(lambda: handle.read(1024 * 1024), b""):
                     digest.update(chunk)
             checkpoint_hash = digest.hexdigest()
-        manifest_compatible = self.num_classes in [50, 136] and len(self.reverse_map) == self.num_classes
+        manifest_compatible = self.num_classes > 1 and len(self.reverse_map) == self.num_classes
         return {
             "ready": bool(self.loaded_artifact_path and self.load_error is None and manifest_compatible),
             "engine": self.engine_type,
@@ -443,6 +455,10 @@ class ISLInferenceEngine:
             "checkpoint_sha256": checkpoint_hash,
             "manifest_path": os.path.abspath(self.manifest_path),
             "manifest_compatible": manifest_compatible,
+            "vocabulary": [self.reverse_map[i] for i in range(self.num_classes)],
+            "calibration": self.calibration_source,
+            "prototype_gate": self.prototypes is not None,
+            "continuous_available": False,
             "num_classes": self.num_classes,
             "input_shape": [1, self.window_size, 133, 6],
             "loaded_at_utc": self.loaded_at_utc,
@@ -450,13 +466,7 @@ class ISLInferenceEngine:
         }
 
     def _load_pytorch_model(self):
-        weights_paths = [
-            os.path.join(ROOT_DIR, "checkpoints", "achwgate_50class_production_best.pth"),
-            os.path.join(BASE_DIR, "models", "achwgate_best.pth"),
-            os.path.join(ROOT_DIR, "checkpoints", "achwgate_136class_production_best.pth"),
-            os.path.join(ROOT_DIR, "checkpoints", "achwgate_best.pth"),
-            os.path.join(ROOT_DIR, "checkpoints", "achwgate_104class_best.pth"),
-        ]
+        weights_paths = [self.production_checkpoint_path]
         for wpath in weights_paths:
             if os.path.exists(wpath):
                 try:
@@ -543,7 +553,7 @@ class ISLInferenceEngine:
             "confidence": res.confidence,
             "margin": round(float(margin), 4),
             "entropy": round(float(entropy), 4),
-            "prototype_sim": round(float(prototype_sim), 4),
+            "prototype_sim": round(float(prototype_sim), 4) if self.prototypes is not None else None,
             "reset_reason": reset_reason or res.reset_reason,
             "rejection_reason": rejection_reason or res.rejection_reason,
             "decoded_class": res.label,
@@ -591,6 +601,7 @@ class ISLInferenceEngine:
         """Reset internal buffers and state machine counters."""
         self.raw_frame_buffer.clear()
         self.candidate_history.clear()
+        self.last_emitted_sign = None
         self.event_log.clear()
         self.frame_counter = 0
         self.active_frame_counter = 0
@@ -638,18 +649,18 @@ class ISLInferenceEngine:
         self.frame_counter += 1
         current_time = float(timestamp if timestamp > 0.0 else time.time())
         frame_age = float(current_time - self.last_frame_timestamp) if (self.last_frame_timestamp > 0.0 and current_time >= self.last_frame_timestamp) else 0.0
-        self.last_frame_timestamp = current_time
 
         # Session tracking
         if session_id and session_id != self.session_id:
             self.reset()
+            frame_age = 0.0
             self.session_id = str(session_id)
 
         current_window_id = f"window_{seq_id}"
         buf_len_before = len(self.raw_frame_buffer)
 
         # Step 1: Discard stale out-of-order sequences
-        if seq_id > 0 and seq_id < self.last_processed_seq_id:
+        if seq_id > 0 and seq_id <= self.last_processed_seq_id:
             stale_res = PredictionResult(
                 "STALE_SEQUENCE", 0.0, True,
                 state=self.state,
@@ -668,6 +679,7 @@ class ISLInferenceEngine:
             )
             return stale_res
 
+        self.last_frame_timestamp = current_time
         if seq_id > 0:
             self.last_processed_seq_id = seq_id
 
@@ -825,7 +837,7 @@ class ISLInferenceEngine:
                 self.bout_confirmed_sign is None and
                 buf_len_before >= self.min_frames and
                 provisional_valid and
-                candidate_support >= 1 and
+                candidate_support >= 2 and
                 self.candidate_history and
                 self.candidate_history[-1] == self.provisional_sign and
                 self.provisional_confidence >= self.min_confidence and
@@ -1290,8 +1302,8 @@ class ISLInferenceEngine:
         if self.prototypes is not None and embeddings is not None and top1_idx < len(self.prototypes):
             emb_norm = embeddings / (np.linalg.norm(embeddings) + 1e-8)
             proto = self.prototypes[top1_idx]
-            proto_sim = float(np.dot(emb_norm, proto))
-            if proto_sim < self.min_prototype_sim:
+            proto_sim = float(np.dot(emb_norm, proto) / (np.linalg.norm(proto) + 1e-8))
+            if proto_sim < max(self.min_prototype_sim, self.class_similarity[top1_idx]):
                 gate4_passed = False
 
         # CRITICAL FIX: If Gates 3 or 4 fail, DO NOT LEAK provisional sign (no "GOOD" or "COW")!
@@ -1304,7 +1316,7 @@ class ISLInferenceEngine:
             if not gate3_passed:
                 rej_reason = f"gate3_failed (conf={top1_prob:.3f}<{self.min_confidence} or margin={prob_margin:.3f}<{self.min_margin} or ent={entropy:.2f}>{self.max_entropy})"
             else:
-                rej_reason = f"gate4_failed (proto_sim={proto_sim:.3f}<{self.min_prototype_sim})"
+                rej_reason = f"gate4_failed (proto_sim={proto_sim:.3f}<{self.class_similarity[top1_idx]:.3f})"
 
             if self.uncertain_eval_counter >= 6:
                 self.state = RecognitionState.UNCERTAIN
@@ -1614,8 +1626,8 @@ class ISLInferenceEngine:
         if self.prototypes is not None and embeddings is not None and top1_idx < len(self.prototypes):
             emb_norm = embeddings / (np.linalg.norm(embeddings) + 1e-8)
             proto = self.prototypes[top1_idx]
-            proto_sim = float(np.dot(emb_norm, proto))
-            if proto_sim < self.min_prototype_sim:
+            proto_sim = float(np.dot(emb_norm, proto) / (np.linalg.norm(proto) + 1e-8))
+            if proto_sim < max(self.min_prototype_sim, self.class_similarity[top1_idx]):
                 return PredictionResult(
                     "UNKNOWN_SIGN", top1_prob, True,
                     state=RecognitionState.UNCERTAIN,

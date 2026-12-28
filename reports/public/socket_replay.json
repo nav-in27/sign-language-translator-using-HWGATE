@@ -1,0 +1,68 @@
+{
+  "default": {
+    "version": "f608c58e0ab0f34b38f22713518a1cf6a107b82593d0e6eef04b38e5481f2264",
+    "trial_count": 42,
+    "frames": 5069,
+    "extraction_ms": {
+      "median": 77.58230000035837,
+      "p95": 126.37383998371656
+    },
+    "socket_ms": {
+      "median": 3.4493000130169094,
+      "p95": 11.247460008598852
+    },
+    "recognition_ms": {
+      "median": 0.621,
+      "p95": 6.4266
+    },
+    "translation_ms": {
+      "median": 0.042,
+      "p95": 0.064
+    },
+    "serial_socket_fps": 203.7342334768526
+  },
+  "extended": {
+    "version": "185c0f75544022d8e877ad8dafaeb4d4e08877fc96397e2d29761556e2daa01e",
+    "trial_count": 42,
+    "frames": 5069,
+    "extraction_ms": {
+      "median": 77.58230000035837,
+      "p95": 126.37383998371656
+    },
+    "socket_ms": {
+      "median": 3.404900024179369,
+      "p95": 6.47617997601628
+    },
+    "recognition_ms": {
+      "median": 0.641,
+      "p95": 3.024799999999998
+    },
+    "translation_ms": {
+      "median": 0.039,
+      "p95": 0.068
+    },
+    "serial_socket_fps": 267.6098584914571
+  },
+  "signers": {
+    "version": "bfb598994623641ca70c31acbdaffc74cc05e7964acd716afffd6d0c5469786c",
+    "trial_count": 42,
+    "frames": 5069,
+    "extraction_ms": {
+      "median": 77.58230000035837,
+      "p95": 126.37383998371656
+    },
+    "socket_ms": {
+      "median": 2.9328999808058143,
+      "p95": 5.822979984804987
+    },
+    "recognition_ms": {
+      "median": 0.517,
+      "p95": 2.7299999999999973
+    },
+    "translation_ms": {
+      "median": 0.034,
+      "p95": 0.058
+    },
+    "serial_socket_fps": 300.9594943837958
+  }
+}

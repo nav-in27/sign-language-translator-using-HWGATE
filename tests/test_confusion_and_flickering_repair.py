@@ -78,8 +78,9 @@ def test_02_sentence_translation_preserves_sign_order():
 def test_03_calibrated_thresholds_intact():
     """Verify calibrated prototype similarity and confidence thresholds."""
     assert isl_model.min_prototype_sim == 0.35, "Prototype similarity must be calibrated to 0.35"
-    assert isl_model.min_confidence == 0.35, "Confidence threshold must be 0.35"
-    assert isl_model.min_margin == 0.04, "Margin threshold must be 0.04"
+    assert abs(isl_model.min_confidence - .70) < 1e-6
+    assert isl_model.min_margin == .5
+    assert abs(isl_model.temperature_cal - 1.1) < 1e-6
 
 
 def test_04_provisional_smoothing_prevents_single_frame_flicker():

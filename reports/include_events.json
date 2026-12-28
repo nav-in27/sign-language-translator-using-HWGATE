@@ -1,0 +1,1583 @@
+{
+  "model": "185c0f75544022d8e877ad8dafaeb4d4e08877fc96397e2d29761556e2daa01e",
+  "trials": 802,
+  "any_event": 111,
+  "exact": 92,
+  "multiple": 0,
+  "frames": 52024,
+  "recognition_p95_ms": 3.9618499999999988,
+  "per_class": {
+    "actor": {
+      "trials": 4,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "adult": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "afternoon": {
+      "trials": 3,
+      "any_event": 1,
+      "exact": 1,
+      "multiple": 0
+    },
+    "alive": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "alright": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "animal": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "artist": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "attack": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "author": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "baby": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "bad": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "bag": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "ball": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "bank": {
+      "trials": 5,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "bathroom": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "beautiful": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "bed": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "bedroom": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "bicycle": {
+      "trials": 2,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "big_large": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "bill": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "bird": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "black": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "blind": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "blue": {
+      "trials": 3,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "boat": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "book": {
+      "trials": 1,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "box": {
+      "trials": 3,
+      "any_event": 1,
+      "exact": 0,
+      "multiple": 0
+    },
+    "boy": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "brother": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "brown": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "bus": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "camera": {
+      "trials": 3,
+      "any_event": 3,
+      "exact": 3,
+      "multiple": 0
+    },
+    "car": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "card": {
+      "trials": 4,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "cat": {
+      "trials": 3,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "cell_phone": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "chair": {
+      "trials": 3,
+      "any_event": 3,
+      "exact": 0,
+      "multiple": 0
+    },
+    "cheap": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "child": {
+      "trials": 1,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "city": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "clean": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "clock": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "clothing": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "cold": {
+      "trials": 3,
+      "any_event": 3,
+      "exact": 3,
+      "multiple": 0
+    },
+    "colour": {
+      "trials": 1,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "computer": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "cool": {
+      "trials": 3,
+      "any_event": 3,
+      "exact": 3,
+      "multiple": 0
+    },
+    "court": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "cow": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "crowd": {
+      "trials": 3,
+      "any_event": 1,
+      "exact": 1,
+      "multiple": 0
+    },
+    "curved": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "daughter": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "dead": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "deaf": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "death": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "deep": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "dirty": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "doctor": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "dog": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "door": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "dream": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "dress": {
+      "trials": 3,
+      "any_event": 1,
+      "exact": 0,
+      "multiple": 0
+    },
+    "dry": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "election": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "energy": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "evening": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "ex._monsoon": {
+      "trials": 3,
+      "any_event": 1,
+      "exact": 1,
+      "multiple": 0
+    },
+    "exercise": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "expensive": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "fall": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "family": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "famous": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "fan": {
+      "trials": 5,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "fast": {
+      "trials": 3,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "father": {
+      "trials": 3,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "female": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "fish": {
+      "trials": 3,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "flat": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "friday": {
+      "trials": 2,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "friend": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "gift": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "girl": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "god": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "good": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "good_afternoon": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "good_evening": {
+      "trials": 1,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "good_morning": {
+      "trials": 7,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "good_night": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "grandfather": {
+      "trials": 1,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "grandmother": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "green": {
+      "trials": 3,
+      "any_event": 2,
+      "exact": 0,
+      "multiple": 0
+    },
+    "grey": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "ground": {
+      "trials": 5,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "gun": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "happy": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "hard": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "hat": {
+      "trials": 1,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "he": {
+      "trials": 4,
+      "any_event": 1,
+      "exact": 0,
+      "multiple": 0
+    },
+    "healthy": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "heavy": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "hello": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "high": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "horse": {
+      "trials": 2,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "hospital": {
+      "trials": 4,
+      "any_event": 1,
+      "exact": 1,
+      "multiple": 0
+    },
+    "hot": {
+      "trials": 3,
+      "any_event": 1,
+      "exact": 0,
+      "multiple": 0
+    },
+    "hour": {
+      "trials": 4,
+      "any_event": 4,
+      "exact": 4,
+      "multiple": 0
+    },
+    "house": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "how_are_you": {
+      "trials": 4,
+      "any_event": 4,
+      "exact": 0,
+      "multiple": 0
+    },
+    "husband": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "i": {
+      "trials": 4,
+      "any_event": 4,
+      "exact": 4,
+      "multiple": 0
+    },
+    "india": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "it": {
+      "trials": 3,
+      "any_event": 3,
+      "exact": 3,
+      "multiple": 0
+    },
+    "job": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "key": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "king": {
+      "trials": 3,
+      "any_event": 3,
+      "exact": 3,
+      "multiple": 0
+    },
+    "kitchen": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "lamp": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "laptop": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "lawyer": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "letter": {
+      "trials": 3,
+      "any_event": 1,
+      "exact": 1,
+      "multiple": 0
+    },
+    "library": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "light": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "location": {
+      "trials": 5,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "lock": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "long": {
+      "trials": 3,
+      "any_event": 1,
+      "exact": 1,
+      "multiple": 0
+    },
+    "loose": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "loud": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "low": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "male": {
+      "trials": 4,
+      "any_event": 1,
+      "exact": 0,
+      "multiple": 0
+    },
+    "man": {
+      "trials": 3,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "manager": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "market": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "marriage": {
+      "trials": 4,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "mean": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "medicine": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "minute": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "monday": {
+      "trials": 3,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "money": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "month": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "morning": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "mother": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "mouse": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "narrow": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "neighbour": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "new": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "newspaper": {
+      "trials": 4,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "nice": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "night": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "office": {
+      "trials": 4,
+      "any_event": 3,
+      "exact": 0,
+      "multiple": 0
+    },
+    "old": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "orange": {
+      "trials": 1,
+      "any_event": 1,
+      "exact": 1,
+      "multiple": 0
+    },
+    "page": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "paint": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "pant": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "paper": {
+      "trials": 3,
+      "any_event": 1,
+      "exact": 0,
+      "multiple": 0
+    },
+    "parent": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "park": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "patient": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "peace": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "pen": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "pencil": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "photograph": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "pink": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "plane": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "player": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "pleased": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "pocket": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "police": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "poor": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "president": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "price": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "priest": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "queen": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "quiet": {
+      "trials": 3,
+      "any_event": 3,
+      "exact": 3,
+      "multiple": 0
+    },
+    "race_(ethnicity)": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "radio": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "red": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "religion": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "reporter": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "restaurant": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "rich": {
+      "trials": 4,
+      "any_event": 1,
+      "exact": 0,
+      "multiple": 0
+    },
+    "ring": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "sad": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "saturday": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "school": {
+      "trials": 4,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "science": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "screen": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "season": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "second": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "secretary": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "shallow": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "she": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "shirt": {
+      "trials": 1,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "shoes": {
+      "trials": 1,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "short": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "sick": {
+      "trials": 3,
+      "any_event": 3,
+      "exact": 3,
+      "multiple": 0
+    },
+    "sign": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "sister": {
+      "trials": 1,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "skirt": {
+      "trials": 2,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "slow": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "small_little": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "soap": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "soft": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "soldier": {
+      "trials": 3,
+      "any_event": 3,
+      "exact": 3,
+      "multiple": 0
+    },
+    "son": {
+      "trials": 1,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "sport": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "spring": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "store_or_shop": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "street_or_road": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "strong": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "student": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "suit": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "summer": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "sunday": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "t-shirt": {
+      "trials": 1,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "table": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "tall": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "teacher": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "team": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "technology": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "telephone": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "television": {
+      "trials": 2,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "temple": {
+      "trials": 4,
+      "any_event": 1,
+      "exact": 1,
+      "multiple": 0
+    },
+    "thank_you": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "they": {
+      "trials": 4,
+      "any_event": 3,
+      "exact": 3,
+      "multiple": 0
+    },
+    "thick": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "thin": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "thursday": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "tight": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "time": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "today": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "tomorrow": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "tool": {
+      "trials": 3,
+      "any_event": 1,
+      "exact": 1,
+      "multiple": 0
+    },
+    "train": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "train_station": {
+      "trials": 4,
+      "any_event": 1,
+      "exact": 1,
+      "multiple": 0
+    },
+    "train_ticket": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "transportation": {
+      "trials": 2,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "truck": {
+      "trials": 4,
+      "any_event": 4,
+      "exact": 4,
+      "multiple": 0
+    },
+    "tuesday": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "ugly": {
+      "trials": 0,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "university": {
+      "trials": 4,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "waiter": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "war": {
+      "trials": 3,
+      "any_event": 3,
+      "exact": 3,
+      "multiple": 0
+    },
+    "warm": {
+      "trials": 3,
+      "any_event": 3,
+      "exact": 3,
+      "multiple": 0
+    },
+    "we": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "weak": {
+      "trials": 4,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    },
+    "wednesday": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "week": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "wet": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "white": {
+      "trials": 1,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "wide": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "wife": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "window": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "winter": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "woman": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "year": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "yellow": {
+      "trials": 3,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "yesterday": {
+      "trials": 3,
+      "any_event": 1,
+      "exact": 1,
+      "multiple": 0
+    },
+    "you": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "you_(plural)": {
+      "trials": 4,
+      "any_event": 0,
+      "exact": 0,
+      "multiple": 0
+    },
+    "young": {
+      "trials": 3,
+      "any_event": 2,
+      "exact": 2,
+      "multiple": 0
+    }
+  }
+}

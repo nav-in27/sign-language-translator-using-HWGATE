@@ -1,0 +1,16 @@
+{
+  "sha256": "6b0f6164fc01db95061d95272d9f8c946874a1f11258c294553f76d865130798",
+  "device": "cuda",
+  "seconds": 5.505170799966436,
+  "seed": 23,
+  "epoch": 63,
+  "validation_rouge_l": 0.39114718614718613,
+  "test_rouge_l": 0.39428071928071917,
+  "exact": 0,
+  "counts": {
+    "train": 79,
+    "val": 10,
+    "test": 10
+  },
+  "ambiguous": 1
+}

@@ -1,0 +1,113 @@
+{
+  "manifest": "a72805efdaf77b293e3276e83636fdb3321c818c202462efdaa0296c28e179d2",
+  "candidates": {
+    "ctc-base": {
+      "validation": {
+        "n": 96,
+        "exact": 0,
+        "unique": 3,
+        "modal_count": 92,
+        "wer": 0.8313953488372093,
+        "ms_per_trial_with_io": 6.656914583193914
+      },
+      "noncollapsed": false,
+      "seconds": 40.01600000000326,
+      "test": {
+        "n": 96,
+        "exact": 0,
+        "unique": 3,
+        "modal_count": 86,
+        "wer": 0.8382352941176471,
+        "retrieved": 0,
+        "incorrect_retrieval": 0
+      }
+    },
+    "ctc-aligned": {
+      "validation": {
+        "n": 96,
+        "exact": 0,
+        "unique": 24,
+        "modal_count": 34,
+        "wer": 0.8575581395348837,
+        "ms_per_trial_with_io": 6.492739583336515
+      },
+      "noncollapsed": false,
+      "seconds": 47.5,
+      "test": {
+        "n": 96,
+        "exact": 0,
+        "unique": 32,
+        "modal_count": 29,
+        "wer": 0.8823529411764706,
+        "retrieved": 0,
+        "incorrect_retrieval": 0
+      }
+    },
+    "ctc-geometry": {
+      "validation": {
+        "n": 96,
+        "exact": 0,
+        "unique": 3,
+        "modal_count": 79,
+        "wer": 0.8401162790697675,
+        "ms_per_trial_with_io": 6.930036458167403
+      },
+      "noncollapsed": false,
+      "seconds": 52.70300000003772,
+      "test": {
+        "n": 96,
+        "exact": 0,
+        "unique": 4,
+        "modal_count": 49,
+        "wer": 0.8470588235294118,
+        "retrieved": 0,
+        "incorrect_retrieval": 0
+      }
+    },
+    "ctc-trajectory": {
+      "validation": {
+        "n": 96,
+        "exact": 0,
+        "unique": 36,
+        "modal_count": 22,
+        "wer": 0.8633720930232558,
+        "ms_per_trial_with_io": 3.7270739582406045
+      },
+      "noncollapsed": false,
+      "seconds": 37.69178829994053,
+      "test": {
+        "n": 96,
+        "exact": 2,
+        "unique": 57,
+        "modal_count": 21,
+        "wer": 0.8029411764705883,
+        "retrieved": 3,
+        "incorrect_retrieval": 1
+      }
+    },
+    "ctc-retrieval": {
+      "validation": {
+        "n": 96,
+        "exact": 3,
+        "unique": 47,
+        "modal_count": 13,
+        "wer": 0.9418604651162791,
+        "ms_per_trial_with_io": 62.50391041612602
+      },
+      "noncollapsed": true,
+      "seconds": 21.586777199991047,
+      "test": {
+        "n": 96,
+        "exact": 12,
+        "unique": 64,
+        "modal_count": 7,
+        "wer": 0.9176470588235294,
+        "retrieved": 56,
+        "incorrect_retrieval": 45
+      }
+    }
+  },
+  "lab_selection": "ctc-retrieval",
+  "production_selection": null,
+  "sha256": "872f526f743a93b539e50b19c05cc425a11f9b7c6482456056685005ea5f7e24"
+}

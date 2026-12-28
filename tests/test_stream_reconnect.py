@@ -6,16 +6,16 @@ from backend.app import app, session_state
 from backend.inference import RecognitionState, isl_model
 
 
-def test_websocket_connect_resets_previous_stream_state():
+def test_websocket_connect_preserves_independent_http_stream():
     isl_model.last_processed_seq_id = 900
     isl_model.state = RecognitionState.RECOGNIZING
     session_state["gloss_buffer"] = ["GOOD"]
     session_state["last_gloss"] = "GOOD"
 
     with TestClient(app).websocket_connect("/ws/predict"):
-        assert isl_model.last_processed_seq_id == 0
-        assert isl_model.state == RecognitionState.WAITING
-        assert session_state["gloss_buffer"] == []
+        assert isl_model.last_processed_seq_id == 900
+        assert isl_model.state == RecognitionState.RECOGNIZING
+        assert session_state["gloss_buffer"] == ["GOOD"]
 
 
 def test_http_sequence_one_starts_new_stream():

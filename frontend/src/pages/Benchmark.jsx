@@ -55,7 +55,7 @@ function Benchmark() {
           <div>
             <h1 className="benchmark-main-title">MODEL COMPARISON &amp; BENCHMARK DASHBOARD</h1>
             <p className="benchmark-subtitle">
-              Multi-model evaluation on clean held-out test split
+              Historical experiments only. Live accuracy and signer independence are unverified.
             </p>
           </div>
           <button className="refresh-btn" onClick={loadData} disabled={loading}>
@@ -167,7 +167,7 @@ function Benchmark() {
                   >
                     <td>
                       <strong>{m.model_name}</strong>
-                      {isSota && <span className="sota-badge">PRODUCTION SOTA</span>}
+                      {isSota && <span className="sota-badge">HISTORICAL</span>}
                     </td>
                     <td>{m.num_classes}</td>
                     <td><span className="metric-cell-bold">{percent(m.top1_accuracy)}</span></td>

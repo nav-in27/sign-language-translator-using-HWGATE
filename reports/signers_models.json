@@ -1,0 +1,230 @@
+{
+  "research_only": true,
+  "experiments": [
+    {
+      "name": "ensemble",
+      "hash": "e252802453bd113b8a246633edbd217afa118af0b3f6740ea768cec388d6e942",
+      "config": {
+        "hands_only": true,
+        "face": false,
+        "dataset": "3f06ab97c6115a2981232c3c42f2e7867efd28b3f5b98c3007050baab7647637",
+        "features": "0c5522794b8c1c5320de8a2776890cae38a6f7ef957912c7f271fc3b173b04b7",
+        "architecture": "ensemble",
+        "epochs": 0,
+        "batch": 16,
+        "seed": 13,
+        "lr": null,
+        "torch": "2.5.1+cu121",
+        "hardware": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "parents": {
+          "tcn": {
+            "dataset": "3f06ab97c6115a2981232c3c42f2e7867efd28b3f5b98c3007050baab7647637",
+            "features": "0c5522794b8c1c5320de8a2776890cae38a6f7ef957912c7f271fc3b173b04b7",
+            "weights": "66c7a09c1d44dc4086053ebc696da326ee0a6b08e65b5089b2cc20592a07db6b",
+            "temperature": 1.3500000000000008
+          },
+          "motion": {
+            "dataset": "3f06ab97c6115a2981232c3c42f2e7867efd28b3f5b98c3007050baab7647637",
+            "features": "0c5522794b8c1c5320de8a2776890cae38a6f7ef957912c7f271fc3b173b04b7",
+            "weights": "3ebdcf15601e4eca1655abdefd9f8cea716e1b73a13747e8de9cf0758c160732",
+            "temperature": 1.8000000000000012
+          }
+        }
+      },
+      "classes": 26,
+      "score": 0.8882047049781802,
+      "validation_top1": 0.8450292397660819,
+      "validation_macro_f1": 0.8704897993513802,
+      "validation_coverage": 0.6666666666666666,
+      "eligible": true,
+      "seconds": 4.547000000020489,
+      "cpu_p95_ms": 1.9260499975644052,
+      "peak_gpu_bytes": 14267904,
+      "size": 890109,
+      "test": {
+        "n": 360,
+        "top1": 0.8805555555555555,
+        "top5": 0.9944444444444445,
+        "macro_f1": 0.8824033806867391,
+        "accepted": 227,
+        "wrong_accepted": 2,
+        "covered_classes": 26
+      }
+    },
+    {
+      "name": "tcn",
+      "hash": "bfb598994623641ca70c31acbdaffc74cc05e7964acd716afffd6d0c5469786c",
+      "config": {
+        "dataset": "3f06ab97c6115a2981232c3c42f2e7867efd28b3f5b98c3007050baab7647637",
+        "features": "0c5522794b8c1c5320de8a2776890cae38a6f7ef957912c7f271fc3b173b04b7",
+        "architecture": "tcn",
+        "epochs": 25,
+        "batch": 16,
+        "seed": 13,
+        "lr": 0.001,
+        "torch": "2.5.1+cu121",
+        "hardware": "NVIDIA GeForce RTX 3050 Laptop GPU"
+      },
+      "classes": 26,
+      "score": 0.8871105694974732,
+      "validation_top1": 0.8450292397660819,
+      "validation_macro_f1": 0.8735080949127771,
+      "validation_coverage": 0.6842105263157895,
+      "eligible": true,
+      "seconds": 48.625,
+      "cpu_p95_ms": 3.075450047617779,
+      "peak_gpu_bytes": 14181888,
+      "size": 417738,
+      "test": {
+        "n": 360,
+        "top1": 0.8555555555555555,
+        "top5": 0.9861111111111112,
+        "macro_f1": 0.8506420174947724,
+        "accepted": 243,
+        "wrong_accepted": 3,
+        "covered_classes": 26
+      }
+    },
+    {
+      "name": "motion",
+      "hash": "d4609c97705ba4a50ec4144c2a72ac0389eecf9fef96775dfa6be4d3dceda2ea",
+      "config": {
+        "hands_only": true,
+        "face": false,
+        "dataset": "3f06ab97c6115a2981232c3c42f2e7867efd28b3f5b98c3007050baab7647637",
+        "features": "0c5522794b8c1c5320de8a2776890cae38a6f7ef957912c7f271fc3b173b04b7",
+        "architecture": "motion",
+        "epochs": 52,
+        "batch": 16,
+        "seed": 13,
+        "lr": 0.001,
+        "torch": "2.5.1+cu121",
+        "hardware": "NVIDIA GeForce RTX 3050 Laptop GPU"
+      },
+      "classes": 26,
+      "score": 0.8868026398943492,
+      "validation_top1": 0.8450292397660819,
+      "validation_macro_f1": 0.8687372179965914,
+      "validation_coverage": 0.6754385964912281,
+      "eligible": true,
+      "seconds": 56.96899999992456,
+      "cpu_p95_ms": 1.035409967880696,
+      "peak_gpu_bytes": 29190656,
+      "size": 457778,
+      "test": {
+        "n": 360,
+        "top1": 0.8805555555555555,
+        "top5": 0.9861111111111112,
+        "macro_f1": 0.8849080174959443,
+        "accepted": 237,
+        "wrong_accepted": 3,
+        "covered_classes": 26
+      }
+    },
+    {
+      "name": "graph",
+      "hash": "708a14048a72370bb0e1ce393ed6f9894ea76ea21c19b9e88245e31e4236502f",
+      "config": {
+        "hands_only": true,
+        "face": false,
+        "dataset": "3f06ab97c6115a2981232c3c42f2e7867efd28b3f5b98c3007050baab7647637",
+        "features": "0c5522794b8c1c5320de8a2776890cae38a6f7ef957912c7f271fc3b173b04b7",
+        "architecture": "graph",
+        "epochs": 25,
+        "batch": 16,
+        "seed": 13,
+        "lr": 0.001,
+        "torch": "2.5.1+cu121",
+        "hardware": "NVIDIA GeForce RTX 3050 Laptop GPU"
+      },
+      "classes": 26,
+      "score": 0.8672391510958665,
+      "validation_top1": 0.8304093567251462,
+      "validation_macro_f1": 0.8515927985189558,
+      "validation_coverage": 0.6637426900584795,
+      "eligible": true,
+      "seconds": 29.06300000002375,
+      "cpu_p95_ms": 0.92438998981379,
+      "peak_gpu_bytes": 45213184,
+      "size": 1625532,
+      "test": {
+        "n": 360,
+        "top1": 0.8777777777777778,
+        "top5": 0.9916666666666667,
+        "macro_f1": 0.8748747510453921,
+        "accepted": 243,
+        "wrong_accepted": 5,
+        "covered_classes": 26
+      }
+    },
+    {
+      "name": "fusion",
+      "hash": "0718759340b53087ec4ba2929c52cad287b0647b3b9bab31402d690b44b4cb37",
+      "config": {
+        "dataset": "3f06ab97c6115a2981232c3c42f2e7867efd28b3f5b98c3007050baab7647637",
+        "features": "0c5522794b8c1c5320de8a2776890cae38a6f7ef957912c7f271fc3b173b04b7",
+        "architecture": "fusion",
+        "epochs": 25,
+        "batch": 16,
+        "seed": 13,
+        "lr": 0.001,
+        "torch": "2.5.1+cu121",
+        "hardware": "NVIDIA GeForce RTX 3050 Laptop GPU"
+      },
+      "classes": 26,
+      "score": 0.8550040874888125,
+      "validation_top1": 0.8216374269005848,
+      "validation_macro_f1": 0.8362989690101383,
+      "validation_coverage": 0.6052631578947368,
+      "eligible": true,
+      "seconds": 41.51499999995576,
+      "cpu_p95_ms": 0.6490299943834543,
+      "peak_gpu_bytes": 49920512,
+      "size": 727343,
+      "test": {
+        "n": 360,
+        "top1": 0.8861111111111111,
+        "top5": 0.9861111111111112,
+        "macro_f1": 0.8757050296940251,
+        "accepted": 237,
+        "wrong_accepted": 2,
+        "covered_classes": 26
+      }
+    },
+    {
+      "name": "ac",
+      "hash": "ea4f10efd28cb0e678879bca76312acb611e45af23830667c37ca6bac95a3e0e",
+      "config": {
+        "dataset": "3f06ab97c6115a2981232c3c42f2e7867efd28b3f5b98c3007050baab7647637",
+        "features": "0c5522794b8c1c5320de8a2776890cae38a6f7ef957912c7f271fc3b173b04b7",
+        "architecture": "ac",
+        "epochs": 25,
+        "batch": 16,
+        "seed": 13,
+        "lr": 0.001,
+        "torch": "2.5.1+cu121",
+        "hardware": "NVIDIA GeForce RTX 3050 Laptop GPU"
+      },
+      "classes": 26,
+      "score": 0.8489925676725993,
+      "validation_top1": 0.8187134502923976,
+      "validation_macro_f1": 0.8302465575439654,
+      "validation_coverage": 0.7280701754385965,
+      "eligible": false,
+      "seconds": 197.28100000001723,
+      "cpu_p95_ms": 33.708620007382706,
+      "peak_gpu_bytes": 207833600,
+      "size": 3942921,
+      "test": {
+        "n": 360,
+        "top1": 0.8416666666666667,
+        "top5": 0.9888888888888889,
+        "macro_f1": 0.8352173978505634,
+        "accepted": 264,
+        "wrong_accepted": 15,
+        "covered_classes": 26
+      }
+    }
+  ],
+  "selected": "ensemble"
+}

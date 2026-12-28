@@ -1,0 +1,18 @@
+{
+  "cpuFalse": {
+    "matches_training_output": false,
+    "min_margin": 0.0006952285766601562
+  },
+  "cpuTrue": {
+    "matches_training_output": false,
+    "min_margin": 0.00069427490234375
+  },
+  "cudaFalse": {
+    "matches_training_output": false,
+    "min_margin": 0.0006971359252929688
+  },
+  "cudaTrue": {
+    "matches_training_output": true,
+    "min_margin": 0.0003223419189453125
+  }
+}

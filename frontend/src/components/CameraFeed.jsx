@@ -81,7 +81,7 @@ const CameraFeed = ({ onFrameCaptured, onModelStatus, onFrameTelemetry }) => {
       if (!mounted) return;
       try {
         holistic = new window.Holistic({locateFile: (file) => {
-          return `https://cdn.jsdelivr.net/npm/@mediapipe/holistic/${file}`;
+          return `/mediapipe/holistic/${file}`;
         }});
         
         holistic.setOptions({
@@ -186,7 +186,7 @@ const CameraFeed = ({ onFrameCaptured, onModelStatus, onFrameTelemetry }) => {
           // Send keypoints to parent for backend inference with monotonic sequence ID & timestamp
           const { keypoints, confidences } = get133Keypoints(results);
           frameSeqIdRef.current += 1;
-          const timestamp = Date.now() / 1000.0;
+          const timestamp = (performance.timeOrigin + sendStartTimeRef.current) / 1000;
           const frameIntervalMs = lastFrameTimestampRef.current ? (timestamp * 1000) - lastFrameTimestampRef.current : 0;
           lastFrameTimestampRef.current = timestamp * 1000;
 
@@ -215,15 +215,16 @@ const CameraFeed = ({ onFrameCaptured, onModelStatus, onFrameTelemetry }) => {
               timestamp,
               fps: frameIntervalMs > 0 ? Math.round(1000 / frameIntervalMs) : 0,
               poseDetected: hasPose,
+              faceDetected: Boolean(results.faceLandmarks),
               leftHandDetected: hasLeftHand,
               rightHandDetected: hasRightHand,
               handsDetected: hasHands,
               landmarkVisibility: (avgVisibility * 100).toFixed(1) + "%",
               landmarkCompleteness: completeness + "%",
               missingLandmarksCount: missingCount,
-              extractionLatencyMs: extractTimeMs > 0 && extractTimeMs < 500 ? extractTimeMs : 19,
+              extractionLatencyMs: extractTimeMs > 0 ? extractTimeMs : null,
               isSkeletonComplete: isComplete,
-              trackingConfidence: hasHands ? "HIGH (0.85+)" : hasPose ? "MODERATE (0.50)" : "LOW (<0.25)"
+              trackingConfidence: hasHands ? "Hands tracked" : hasPose ? "Pose only" : "No landmarks"
             });
           }
           
@@ -239,18 +240,18 @@ const CameraFeed = ({ onFrameCaptured, onModelStatus, onFrameTelemetry }) => {
               try {
                 sendStartTimeRef.current = performance.now();
                 await holistic.send({image: videoRef.current});
-              } catch (frameErr) {
+              } catch {
                 // Ignore transient frame errors
               } finally {
                 isProcessing = false;
               }
             },
-            width: 1280,
-            height: 720
+            width: 640,
+            height: 360
           });
           
           camera.start().then(() => {
-            if (mounted) setIsStreaming(true);
+            if (mounted) setIsStreaming(true); else camera.stop();
           }).catch((camErr) => {
             console.error("Camera start error:", camErr);
             if (onModelStatus) onModelStatus("Camera Error");
@@ -266,13 +267,13 @@ const CameraFeed = ({ onFrameCaptured, onModelStatus, onFrameTelemetry }) => {
       mounted = false;
       clearInterval(checkGlobals);
       if (camera) {
-        try { camera.stop(); } catch (e) {}
+        try { camera.stop(); } catch {}
       }
       if (holistic) {
-        try { holistic.close(); } catch (e) {}
+        try { holistic.close(); } catch {}
       }
     };
-  }, []);
+  }, [onFrameCaptured, onFrameTelemetry, onModelStatus]);
 
   return (
     <div className="camera-container">

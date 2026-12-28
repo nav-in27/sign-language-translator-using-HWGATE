@@ -69,3 +69,8 @@ reports/*_baseline_results.json
 backups/
 reports/*.jpg
 
+
+runs/
+.env
+.env.*
+frontend/public/mediapipe/

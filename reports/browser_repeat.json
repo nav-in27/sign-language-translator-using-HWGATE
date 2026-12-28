@@ -1,0 +1,32 @@
+{
+  "frames": 133,
+  "signs": [
+    {
+      "latency": 216.5,
+      "timestamp": 1797758980.5194,
+      "sign": "HELLO",
+      "seq": 29
+    },
+    {
+      "latency": 255.2998046875,
+      "timestamp": 1797758983.2113001,
+      "sign": "HELLO",
+      "seq": 54
+    }
+  ],
+  "draft": "Hello",
+  "fps": 5.154518375871264,
+  "capture_response_p50": 212.599853515625,
+  "capture_response_p95": 257.5,
+  "widths": [
+    1366,
+    390
+  ],
+  "profiles": [
+    "default",
+    "extended",
+    "signers"
+  ],
+  "checksPassed": true,
+  "errors": []
+}

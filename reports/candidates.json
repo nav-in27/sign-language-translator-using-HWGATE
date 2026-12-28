@@ -1,0 +1,80 @@
+{
+  "candidates": [
+    {
+      "model": "fusion",
+      "selection_score": 1.0,
+      "cpu_p95": 0.7883250218583271,
+      "development_recall": 0.0,
+      "development_far": 0.6666666666666666,
+      "eligible": false,
+      "validation": {
+        "temperature": 0.5,
+        "confidence": 0.5,
+        "margin": 0.1,
+        "validation_kept": 186,
+        "nll_before": 0.06387267261743546,
+        "nll_after": 0.0046498593874275684
+      },
+      "seconds": 18.875,
+      "dataset": "e23e0c1033adbc79e49cc8a0bb00247179ac86fdadcafa2a34f3259c78950fe2",
+      "test": {
+        "n": 186,
+        "top1": 1.0,
+        "top5": 1.0,
+        "macro_f1": 1.0,
+        "coverage": 0.9946236559139785
+      }
+    },
+    {
+      "model": "no_face",
+      "selection_score": 1.0,
+      "cpu_p95": 0.653724986477755,
+      "development_recall": 0.1,
+      "development_far": 0.9166666666666666,
+      "eligible": false,
+      "validation": {
+        "temperature": 0.5,
+        "confidence": 0.5,
+        "margin": 0.1,
+        "validation_kept": 185,
+        "nll_before": 0.13813969492912292,
+        "nll_after": 0.015084339305758476
+      },
+      "seconds": 15.23499999998603,
+      "dataset": "e23e0c1033adbc79e49cc8a0bb00247179ac86fdadcafa2a34f3259c78950fe2",
+      "test": {
+        "n": 186,
+        "top1": 0.9946236559139785,
+        "top5": 0.9946236559139785,
+        "macro_f1": 0.9945578231292517,
+        "coverage": 1.0
+      }
+    },
+    {
+      "model": "ac",
+      "selection_score": 0.9819803476946334,
+      "cpu_p95": 3.338424998219125,
+      "development_recall": 0.25,
+      "development_far": 1.0,
+      "eligible": false,
+      "validation": {
+        "temperature": 1.0000000000000004,
+        "confidence": 0.5,
+        "margin": 0.1,
+        "validation_kept": 184,
+        "nll_before": 0.09079631417989731,
+        "nll_after": 0.09079631417989731
+      },
+      "seconds": 87.375,
+      "dataset": "e23e0c1033adbc79e49cc8a0bb00247179ac86fdadcafa2a34f3259c78950fe2",
+      "test": {
+        "n": 186,
+        "top1": 0.989247311827957,
+        "top5": 1.0,
+        "macro_f1": 0.9891156462585033,
+        "coverage": 1.0
+      }
+    }
+  ],
+  "nomination": null
+}

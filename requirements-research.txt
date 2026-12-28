@@ -1,0 +1,17 @@
+# Python 3.11. Install a platform-specific torch 2.5.1 build first.
+torch==2.5.1
+numpy==1.26.4
+scipy==1.15.3
+scikit-learn==1.6.1
+onnx==1.17.0
+onnxruntime==1.20.1
+opencv-contrib-python==4.10.0.84
+mediapipe==0.10.14
+protobuf==4.25.8
+jax==0.4.35
+jaxlib==0.4.35
+requests==2.32.5
+fastapi==0.115.14
+uvicorn[standard]==0.34.3
+httpx==0.28.1
+pytest==8.4.1

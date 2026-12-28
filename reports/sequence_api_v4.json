@@ -1,0 +1,26 @@
+{
+  "sequence": {
+    "count": 96,
+    "disagree": 0,
+    "mismatch_rows": [],
+    "error_rate": 0.8382352941176471,
+    "exact": 0,
+    "nonempty": 96,
+    "rejected": 0,
+    "median_ms": 20.53189999423921,
+    "p95_ms": 28.12455000821501
+  },
+  "spell": {
+    "count": 498,
+    "disagree": 1,
+    "mismatch_rows": [
+      313
+    ],
+    "error_rate": 0.2193701074094302,
+    "exact": 57,
+    "nonempty": 498,
+    "rejected": 0,
+    "median_ms": 18.5689999780152,
+    "p95_ms": 55.48561501200195
+  }
+}

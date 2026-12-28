@@ -1,5 +1,5 @@
 """
-Multi-Experiment Controlled Training and Evaluation Engine for AC-HWGATE (50-Class ISL System).
+Multi-Experiment Controlled Training and Evaluation Engine for AC-HWGATE (ISL System).
 
 Experiments:
   Experiment A: Baseline (Standard CrossEntropy, lr=5e-4, basic jitter)
@@ -28,7 +28,7 @@ from torch.utils.data import Dataset, DataLoader
 from torch.cuda.amp import autocast, GradScaler
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, confusion_matrix, classification_report
 
-ROOT = Path(r"c:\Users\navee\.gemini\antigravity-ide\scratch\isl-translator")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "training"))
 from models.ac_hwgate import ACHWGATE
 
@@ -386,7 +386,7 @@ def train_experiment(exp_id, exp_name, config, X_train, y_train, X_val, y_val, c
 # -------------------------------------------------------------
 def run_all_experiments():
     print("=" * 70)
-    print("PHASE 3 & PHASE 5: RUNNING 5 CONTROLLED AC-HWGATE 50-CLASS EXPERIMENTS")
+    print("PHASE 3 & PHASE 5: RUNNING 5 CONTROLLED AC-HWGATE EXPERIMENTS")
     print(f"Device: {DEVICE} ({torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU'})")
     print("=" * 70)
 
@@ -398,10 +398,12 @@ def run_all_experiments():
     X_test  = np.load(DATA_DIR / "X_test.npy")
     y_test  = np.load(DATA_DIR / "y_test.npy")
 
-    with open(ROOT / "configs" / "selected_50_classes_manifest.json") as f:
-        classes_50 = json.load(f)["classes"]
+    deployment = json.loads((ROOT / "configs/deployed.json").read_text())
+    profile = deployment["profiles"][deployment["default"]]
+    with open(ROOT / "configs" / profile["manifest"]) as f:
+        classes = json.load(f)["classes"]
 
-    print(f"[+] Loaded 50 Classes: {len(classes_50)}")
+    print(f"[+] Loaded classes: {len(classes)}")
     print(f"[+] Train: {len(y_train)} | Val: {len(y_val)} | Test: {len(y_test)} (UNTROUCHED)")
 
     # 2. Experiment Configurations
@@ -495,7 +497,7 @@ def run_all_experiments():
     for exp in experiments:
         res, weights = train_experiment(
             exp["id"], exp["name"], exp["config"],
-            X_train, y_train, X_val, y_val, classes_50
+            X_train, y_train, X_val, y_val, classes
         )
         all_results.append(res)
         if res["val_macro_f1"] > best_overall_f1:
@@ -515,13 +517,13 @@ def run_all_experiments():
     print(f"EVALUATING WINNER ({winning_exp['experiment_id']}) ON UNTOUCHED TEST SPLIT ({len(y_test)} SAMPLES)")
     print("=" * 70)
 
-    best_model = ACHWGATE(num_classes=50, num_joints=133, in_channels=6, sequence_length=32).to(DEVICE)
+    best_model = ACHWGATE(num_classes=len(classes), num_joints=133, in_channels=6, sequence_length=32).to(DEVICE)
     best_model.load_state_dict(best_overall_weights)
     best_model.eval()
 
     test_dataset = ISLAugmentedDataset(X_test, y_test, aug_mode="none")
     test_loader = DataLoader(test_dataset, batch_size=32, shuffle=False)
-    test_metrics = evaluate(best_model, test_loader, DEVICE, class_names=classes_50)
+    test_metrics = evaluate(best_model, test_loader, DEVICE, class_names=classes)
 
     print(f"[+] Final Test Top-1 Accuracy: {test_metrics['accuracy']*100:.2f}%")
     print(f"[+] Final Test Macro F1 Score: {test_metrics['macro_f1']*100:.2f}%")
@@ -535,8 +537,8 @@ def run_all_experiments():
         "experiment_id": winning_exp["experiment_id"],
         "experiment_name": winning_exp["experiment_name"],
         "model_state_dict": best_overall_weights,
-        "class_names": classes_50,
-        "num_classes": 50,
+        "class_names": classes,
+        "num_classes": len(classes),
         "val_metrics": {
             "accuracy": winning_exp["val_accuracy"],
             "macro_f1": winning_exp["val_macro_f1"]
@@ -604,7 +606,7 @@ def run_all_experiments():
         print(f"[!] ONNX verification note: {e}")
 
     # 6. Extract Class Prototypes for Unknown-Sign Gate
-    print("\n[*] Computing 50-Class prototype vectors from training set embeddings...")
+    print("\n[*] Computing prototype vectors from training set embeddings...")
     class_embs = defaultdict(list)
     with torch.no_grad():
         for X_b, y_b in DataLoader(ISLAugmentedDataset(X_train, y_train, "none"), batch_size=32, shuffle=False):
@@ -615,8 +617,8 @@ def run_all_experiments():
             for emb, lbl in zip(embs_np, y_b.numpy()):
                 class_embs[int(lbl)].append(emb)
 
-    prototypes = np.zeros((50, 128), dtype=np.float32)
-    for c in range(50):
+    prototypes = np.zeros((len(classes), 128), dtype=np.float32)
+    for c in range(len(classes)):
         if class_embs[c]:
             mean_v = np.mean(class_embs[c], axis=0)
             prototypes[c] = mean_v / (np.linalg.norm(mean_v) + 1e-8)
@@ -631,16 +633,17 @@ def run_all_experiments():
         print(f"[+] Saved prototypes to {pp} (shape: {prototypes.shape})")
 
     # 7. Synchronize Class Mapping & Manifest
-    label_map_50 = {c: i for i, c in enumerate(classes_50)}
-    label_map_50["thank you"] = label_map_50["thank_you"]
+    label_map = {c: i for i, c in enumerate(classes)}
+    if "thank_you" in label_map and "thank you" not in label_map:
+        label_map["thank you"] = label_map["thank_you"]
 
     for lp in [BACKEND_MODELS_DIR / "label_map.json", ROOT / "backend" / "label_map.json", ROOT / "configs" / "label_map.json"]:
         with open(lp, "w", encoding="utf-8") as f:
-            json.dump(label_map_50, f, indent=2)
+            json.dump(label_map, f, indent=2)
 
     for cp in [BACKEND_MODELS_DIR / "class_names.json", ROOT / "backend" / "class_names.json", ROOT / "configs" / "class_names.json"]:
         with open(cp, "w", encoding="utf-8") as f:
-            json.dump(classes_50, f, indent=2)
+            json.dump(classes, f, indent=2)
 
     print("[+] Synchronized label_map.json and class_names.json across backend/, models/, configs/")
 
@@ -649,8 +652,8 @@ def run_all_experiments():
     comp_report = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "hardware": f"{torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU'}",
-        "dataset": "Canonical 50-Class ISL Zero-Leakage Dataset",
-        "num_classes": 50,
+        "dataset": "Canonical ISL Zero-Leakage Dataset",
+        "num_classes": len(classes),
         "train_samples": len(y_train),
         "val_samples": len(y_val),
         "test_samples": len(y_test),
@@ -672,7 +675,7 @@ def run_all_experiments():
 
     # Save Markdown comparison
     with open(REPORTS_DIR / "training_experiments_comparison_report.md", "w", encoding="utf-8") as f:
-        f.write("# AC-HWGATE 50-CLASS CONTROLLED TRAINING EXPERIMENTS COMPARISON\n\n")
+        f.write("# AC-HWGATE CONTROLLED TRAINING EXPERIMENTS COMPARISON\n\n")
         f.write(f"- **Evaluation Protocol:** Strictly validation-driven model selection on disjoint recording sessions.\n")
         f.write(f"- **Hardware Acceleration:** {comp_report['hardware']} (PyTorch AMP FP16).\n")
         f.write(f"- **Untouched Test Split:** {len(y_test)} sequences across independent signers.\n\n")
@@ -699,7 +702,7 @@ def run_all_experiments():
 
     # Save Confusion Matrix
     cm_data = {
-        "class_names": classes_50,
+        "class_names": classes,
         "confusion_matrix": test_metrics["confusion_matrix"]
     }
     with open(REPORTS_DIR / "confusion_matrix_50class.json", "w", encoding="utf-8") as f:

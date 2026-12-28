@@ -13,6 +13,7 @@ try:
 except Exception:
     pass
 
+
 def find_working_python(root_dir):
     """
     Finds a Python interpreter that has torch, onnxruntime, fastapi, and uvicorn installed.
@@ -20,12 +21,11 @@ def find_working_python(root_dir):
     """
     candidates = [
         os.path.join(root_dir, ".venv", "Scripts", "python.exe"),
-        r"C:\Users\navee\AppData\Local\Programs\Python\Python311\python.exe",
         sys.executable,
         os.path.join(os.path.dirname(root_dir), "isl_recognition", "venv", "Scripts", "python.exe"),
-        shutil.which("python")
+        shutil.which("python"),
     ]
-    
+
     seen = set()
     for cand in candidates:
         if not cand or cand in seen:
@@ -37,107 +37,114 @@ def find_working_python(root_dir):
                     [cand, "-c", "import torch, onnxruntime, fastapi, uvicorn; print('READY')"],
                     capture_output=True,
                     text=True,
-                    timeout=20
+                    timeout=60,
                 )
                 if res.returncode == 0 and "READY" in res.stdout:
                     return cand
             except Exception:
                 continue
-                
+
     return None
+
 
 def main():
     root_dir = os.path.dirname(os.path.abspath(__file__))
-    backend_dir = os.path.join(root_dir, "backend")
     frontend_dir = os.path.join(root_dir, "frontend")
-    
+
     print("=========================================")
     print("[*] Starting ISL Translator Project (AC-HWGATE)")
     print("=========================================\n")
-    
+
     # 1. Ensure frontend dependencies exist
     if not os.path.exists(os.path.join(frontend_dir, "node_modules")):
         print("[*] Node modules not found. Installing frontend dependencies...")
-        subprocess.run(["npm", "install"], cwd=frontend_dir, shell=True)
+        subprocess.run(
+            [shutil.which("npm.cmd" if os.name == "nt" else "npm") or "npm", "ci"],
+            cwd=frontend_dir,
+            check=True,
+        )
         print("[+] Frontend dependencies installed!\n")
-    
+
     # 2. Automatically locate the valid Python environment with AI dependencies
     python_cmd = find_working_python(root_dir)
     if not python_cmd:
-        print("[!] CRITICAL ERROR: Could not find a Python interpreter with 'torch', 'onnxruntime', and 'fastapi' installed!")
+        print(
+            "[!] CRITICAL ERROR: Could not find a Python interpreter with 'torch', 'onnxruntime', and 'fastapi' installed!"
+        )
         print("Please run: pip install torch onnxruntime fastapi uvicorn mediapipe")
         sys.exit(1)
-        
+
     print(f"[+] Selected AI Python Environment: {python_cmd}\n")
-    
+
     import urllib.request
-    
-    # 3. Check / Launch Backend Server (FastAPI on Port 8000)
-    backend_running = False
-    try:
-        with urllib.request.urlopen("http://localhost:8000/health", timeout=2) as resp:
-            if resp.status == 200:
-                backend_running = True
-                print("[+] Backend Server is already active on http://localhost:8000")
-    except Exception:
-        backend_running = False
+    import json
 
-    backend_process = None
-    if not backend_running:
-        print("[*] Starting Backend Server (FastAPI on http://localhost:8000)...")
-        backend_process = subprocess.Popen(
-            [python_cmd, "app.py"],
-            cwd=backend_dir
-        )
-        print("    Waiting for backend AI models to load...")
-        time.sleep(3)
-    
-    # 4. Check / Launch Frontend Dev Server (Vite)
-    frontend_running = False
-    try:
-        with urllib.request.urlopen("http://localhost:5173", timeout=2) as resp:
-            if resp.status in (200, 304):
-                frontend_running = True
-                print("[+] Frontend Server is already active on http://localhost:5173")
-    except Exception:
-        frontend_running = False
+    api_url = "http://127.0.0.1:8000"
+    ui_url = "http://127.0.0.1:5173"
+    processes = []
 
-    frontend_process = None
-    if not frontend_running:
-        print("[*] Starting Frontend Server (Vite)...")
-        frontend_process = subprocess.Popen(
-            ["npm", "run", "dev"],
-            cwd=frontend_dir,
-            shell=True
-        )
-    
-    print("\n=======================================================")
-    print("[+] All Services Running Successfully!")
-    print("    - Backend API: http://localhost:8000")
-    print("    - Frontend UI: http://localhost:5173")
-    print("[!] Press Ctrl+C in this terminal to shut down both servers.")
-    print("=======================================================\n")
-    
+    def responds(url, api=False):
+        try:
+            with urllib.request.urlopen(url, timeout=2) as resp:
+                if api:
+                    return json.load(resp).get("ready") is True
+                return resp.status == 200
+        except (OSError, ValueError, AttributeError):
+            return False
+
+    def ensure(url, command, cwd, api=False):
+        if responds(url, api):
+            print(f"[+] Using existing service at {url}")
+            return
+        task = subprocess.Popen(command, cwd=cwd)
+        processes.append(task)
+        deadline = time.monotonic() + 90
+        while time.monotonic() < deadline:
+            if task.poll() is not None:
+                raise RuntimeError(f"Startup failed at {url}, exit status {task.returncode}")
+            if responds(url, api):
+                return
+            time.sleep(0.5)
+        raise TimeoutError(f"Service failed its readiness check at {url}")
+
     try:
-        if backend_process:
-            backend_process.wait()
-        elif frontend_process:
-            frontend_process.wait()
-        else:
-            while True:
-                time.sleep(1)
+        os.environ.setdefault("OMP_NUM_THREADS", "2")
+        os.environ.setdefault("MKL_NUM_THREADS", "2")
+        ensure(
+            api_url + "/health",
+            [python_cmd, "-m", "uvicorn", "backend.app:app", "--host", "127.0.0.1", "--port", "8000"],
+            root_dir,
+            True,
+        )
+        ensure(
+            ui_url,
+            [
+                shutil.which("node") or "node",
+                "node_modules/vite/bin/vite.js",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "5173",
+                "--strictPort",
+            ],
+            frontend_dir,
+        )
+        print(f"[+] Open {ui_url}. Press Ctrl+C to stop the services launched here.", flush=True)
+        while processes:
+            if any(p.poll() is not None for p in processes):
+                raise RuntimeError("One of the services stopped unexpectedly")
+            time.sleep(1)
     except KeyboardInterrupt:
-        print("\n\n[*] Shutting down servers...")
-        if backend_process:
-            backend_process.terminate()
-        if frontend_process:
-            frontend_process.terminate()
-        time.sleep(1)
-        if backend_process and backend_process.poll() is None:
-            backend_process.kill()
-        if frontend_process and frontend_process.poll() is None:
-            frontend_process.kill()
-        print("[+] Servers stopped successfully. Goodbye!")
+        print("Stopping local services")
+    finally:
+        for task in processes:
+            if task.poll() is None:
+                task.terminate()
+                try:
+                    task.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    task.kill()
+
 
 if __name__ == "__main__":
     main()

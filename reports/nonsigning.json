@@ -1,0 +1,35 @@
+[
+  {
+    "file": "HandWaveExample.webm",
+    "url": "https://commons.wikimedia.org/wiki/File:HandWaveExample.webm",
+    "license": "CC BY-SA 4.0",
+    "author": "NMu11er",
+    "sha": "4be68b156d3281f5c4c2a777c75060479635eb75486b704f183a70c5db08972e",
+    "seconds": 5.2,
+    "frames": 78,
+    "tracked_hands": 78,
+    "default_legacy": [],
+    "default_event": [
+      {
+        "at_s": 1.7333333333333334,
+        "sign": "HELLO"
+      }
+    ],
+    "extended_event": [],
+    "signers_event": []
+  },
+  {
+    "file": "Donna_Shaw_speaks_about_Wikipedia.webm",
+    "url": "https://commons.wikimedia.org/wiki/File:Donna_Shaw_speaks_about_Wikipedia.webm",
+    "license": "CC BY-SA 4.0",
+    "author": "Gr3524a",
+    "sha": "51e908f1826fb246ae695f4d10b97ac0ba489f5f6dd96c6f8d16208883285a69",
+    "seconds": 121.18785452118786,
+    "frames": 1816,
+    "tracked_hands": 0,
+    "default_legacy": [],
+    "default_event": [],
+    "extended_event": [],
+    "signers_event": []
+  }
+]
